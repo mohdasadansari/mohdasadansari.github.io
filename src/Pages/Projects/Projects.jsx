@@ -25,9 +25,8 @@ const Projects = () => {
     <motion.div 
       className="projects-container"
       initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.45 }}
     >
       <motion.h1 
         className="projects-title"

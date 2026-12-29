@@ -35,9 +35,8 @@ const Experience = () => {
     <motion.div 
       className="experience-container"
       initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.45 }}
     >
       <motion.h1 
         className="experience-title"
