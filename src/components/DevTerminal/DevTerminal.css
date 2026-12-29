@@ -1,0 +1,125 @@
+.term-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 1700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 14px;
+}
+
+.term-window {
+  width: 680px;
+  max-width: 100%;
+  height: 440px;
+  max-height: 82vh;
+  border-radius: 16px;
+  background: #0b0d14;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Fira Code", "Cascadia Code", Consolas, monospace;
+}
+
+.term-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #141824;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.term-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.term-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-red {
+  background: #ef4444;
+  cursor: pointer;
+}
+.dot-yellow {
+  background: #f59e0b;
+}
+.dot-green {
+  background: #22c55e;
+}
+
+.term-title {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+.term-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.2rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.term-body {
+  flex: 1;
+  padding: 14px 16px;
+  overflow-y: auto;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.term-prompt {
+  color: #a855f7;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.term-block {
+  margin: 4px 0 12px;
+  color: #cbd5e1;
+}
+
+.term-out-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-input-line {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.term-input-line input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .term-window {
+    height: 400px;
+  }
+
+  .term-body {
+    font-size: 0.78rem;
+    padding: 12px;
+  }
+}

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import "./Projects.css";
 import { trackProjectClick } from "../../utils/visitorTracker";
 import { projectsData } from "../../data/projectsData";
+import CodingStats from "../../components/CodingStats/CodingStats";
 
 const CATEGORIES = [
   "All",
@@ -145,6 +146,8 @@ const Projects = () => {
           </motion.div>
         ))}
       </div>
+
+      <CodingStats />
     </motion.div>
   );
 };

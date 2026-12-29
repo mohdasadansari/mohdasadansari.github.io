@@ -110,10 +110,24 @@
   align-items: center;
 }
 
+.footer-copyright-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .footer-copyright {
   color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0;
+}
+
+.footer-origin {
+  color: var(--text-accent);
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin: 0;
+  opacity: 0.9;
 }
 
 /* Footer Social */

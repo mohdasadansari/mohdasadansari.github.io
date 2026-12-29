@@ -111,14 +111,14 @@ const About = () => {
 
             <p className="hero-description">
               I'm a <span className="highlight">Computer Science Engineer</span>{" "}
-              from the Batch of{" "}
-              <span className="highlight">2026 at GLA University</span>. During
-              my tenure as a Full-Stack Developer Intern at WhatBytes, I
+              who graduated in{" "}
+              <span className="highlight">2026 from GLA University</span>. During
+              my tenure as a Full-Stack Developer at WhatBytes, I
               contributed to multiple production-level projects, handling both
               frontend and backend responsibilities. My work primarily focused
               on the backend, where I specialized in hunting down architectural
               bugs and resolving critical errors to ensure system stability.
-              With 7+ months of hands-on experience, I am familiar with
+              With 1+ year of hands-on experience, I work across
               TypeScript, Next.js, and Django, focusing on writing clean,
               scalable, and efficient code.
             </p>

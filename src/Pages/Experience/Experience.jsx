@@ -8,7 +8,7 @@ const Experience = () => {
       id: 1,
       role: "Full Stack Developer Intern",
       company: "WhatBytes",
-      duration: "September 2025 - Present",
+      duration: "September 2025 - December 2026",
       summary: "Contributing to production-level EdTech systems, focusing on backend stability, real-time workflows, and robust full-stack architecture.",
       points: [
         "Resolved critical database querying, filtering, and sorting bottlenecks across multi-attribute datasets, ensuring high data accuracy for 300+ daily active users.",

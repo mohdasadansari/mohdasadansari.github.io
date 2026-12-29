@@ -57,9 +57,14 @@ const Footer = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <p className='footer-copyright'>
-            &copy; 2026 Mohd Asad Ansari. All rights reserved.
-          </p>
+          <div className='footer-copyright-wrap'>
+            <p className='footer-copyright'>
+              &copy; {new Date().getFullYear()} Mohd Asad Ansari. All rights reserved.
+            </p>
+            <p className='footer-origin'>
+              Original portfolio — designed &amp; engineered from scratch by Mohd Asad Ansari.
+            </p>
+          </div>
           
           <div className='footer-social'>
             {/* <Link to='/' className='social-icon' aria-label="Website">
