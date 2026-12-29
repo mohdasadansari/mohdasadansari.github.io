@@ -42,6 +42,26 @@ export const ACCENT_THEMES = [
     lightPrimary: "#e11d48",
     lightAccentText: "#be123c",
   },
+  {
+    id: "vscode",
+    name: "VS Code Dark+",
+    primary: "#007acc",
+    secondary: "#38bdf8",
+    tertiary: "#c586c0",
+    accentText: "#4fc1ff",
+    lightPrimary: "#0066b8",
+    lightAccentText: "#005a9e",
+  },
+  {
+    id: "emerald",
+    name: "Emerald Pro",
+    primary: "#10b981",
+    secondary: "#14b8a6",
+    tertiary: "#34d399",
+    accentText: "#34d399",
+    lightPrimary: "#059669",
+    lightAccentText: "#047857",
+  },
 ];
 
 export const BG_EFFECTS = [
