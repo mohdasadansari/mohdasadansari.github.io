@@ -85,10 +85,10 @@
 }
 
 .copilot-panel.glass-card {
-  width: 375px;
+  width: 390px;
   max-width: calc(100vw - 28px);
-  height: 500px;
-  max-height: calc(100vh - 170px);
+  height: 580px;
+  max-height: calc(100vh - 115px);
   border-radius: 22px;
   background: rgba(14, 14, 20, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -522,8 +522,8 @@
 
   .copilot-panel {
     width: calc(100vw - 24px);
-    height: 430px;
-    max-height: calc(100vh - 150px);
+    height: 500px;
+    max-height: calc(100vh - 115px);
   }
 }
 
