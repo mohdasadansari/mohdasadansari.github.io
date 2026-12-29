@@ -217,7 +217,41 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
+}
+
+.copilot-msg-section {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.copilot-sec-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-accent);
+  margin-bottom: 4px;
+}
+
+.copilot-sec-body {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.copilot-sec-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.copilot-sec-list li {
+  margin-bottom: 3px;
 }
 
 .copilot-link-btn {

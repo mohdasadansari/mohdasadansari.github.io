@@ -6,17 +6,67 @@ import "./PortfolioCopilot.css";
 const QUICK_CHIPS = [
   "💼 Hire Me",
   "About Asad",
-  "Genetix Architecture",
-  "WhatBytes Experience",
-  "Core Tech Stack",
+  "Genetix",
+  "PathCraft",
+  "Projects",
+  "Experience",
   "DSA & LeetCode",
-  "Contact Asad",
+  "Contact",
 ];
 
 const INITIAL_MESSAGE = {
   sender: "bot",
-  text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about his skills, projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to contact him.",
+  text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about his skills, any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux...), WhatBytes experience, DSA stats, or how to hire/contact him.",
   links: [],
+};
+
+const PROJECT_ALIASES = {
+  genetix: ["genetix", "website builder", "ai builder"],
+  pathcraft: ["pathcraft", "pathfinder", "path finder", "dijkstra", "a*"],
+  eduaccess: ["eduaccess", "edu access", "recall", "revision"],
+  blogbuddy: ["blogbuddy", "blog buddy", "megablog", "mega blog"],
+  iplcrux: ["iplcrux", "ipl crux", "ipl", "cricket"],
+  stayease: ["stayease", "stay ease", "wanderlust", "hotel"],
+  addressbook: ["addressbook", "address book"],
+  portfolio: ["portfolio"],
+  "shopping-cart": ["shopping cart", "shopping-cart", "ecommerce", "cart"],
+  "weather-app": ["weather app", "weather-app", "weather"],
+  "bubble-changer": ["bubble changer", "bubble-changer", "bubble"],
+};
+
+const findProjectInQuery = (q) => {
+  for (const project of projectsData) {
+    const aliases = PROJECT_ALIASES[project.slug] || [];
+    if (
+      q.includes(project.topic.toLowerCase()) ||
+      q.includes(project.slug.toLowerCase()) ||
+      aliases.some((alias) => q.includes(alias))
+    ) {
+      return project;
+    }
+  }
+  return null;
+};
+
+const formatProjectReply = (p) => {
+  const links = [{ label: "View Full Details", to: `/projects/${p.slug}` }];
+  if (p.link && p.link.startsWith("http")) {
+    links.push({ label: "Live Project", href: p.link });
+  }
+  if (p.github) {
+    links.push({ label: "GitHub", href: p.github });
+  }
+
+  return {
+    text: `${p.topic} (${p.category}) — ${p.summary}`,
+    sections: [
+      { title: "Problem Solved", body: p.problemSolved },
+      { title: "Tech Stack", body: p.techStack.join(" · ") },
+      { title: "Key Features", list: p.keyFeatures },
+      { title: "Impact", list: p.impactStats },
+    ],
+    links,
+  };
 };
 
 const RobotIcon = ({ idPrefix = "asad3d" }) => (
@@ -56,43 +106,84 @@ const generateReply = (rawQuery) => {
   const q = rawQuery.toLowerCase().trim();
 
   if (
-    q.includes("hello") ||
-    q.includes("hi") ||
-    q.includes("hey") ||
+    q === "hi" ||
+    q === "hello" ||
+    q === "hey" ||
     q.includes("namaste") ||
     q.includes("salam")
   ) {
     return {
-      text: "Hello! 👋 I'm Asad's AI Assistant. Ask me anything about Mohd Asad Ansari's projects, skills, WhatBytes experience, or DSA achievements.",
+      text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux), his WhatBytes experience, DSA stats, or how to hire him.",
       links: [{ label: "Explore Projects", to: "/projects" }],
     };
   }
 
-  if (q.includes("genetix") || q.includes("website builder") || q.includes("ai")) {
-    const p = projectsData.find((item) => item.slug === "genetix");
+  // 1. Check specific project match first so manual queries return full details
+  const matchedProject = findProjectInQuery(q);
+  if (matchedProject) {
+    return formatProjectReply(matchedProject);
+  }
+
+  // 2. Hire Me / Contact
+  if (
+    q.includes("hire") ||
+    q.includes("contact") ||
+    q.includes("reach") ||
+    q.includes("email") ||
+    q.includes("linkedin") ||
+    q.includes("resume")
+  ) {
     return {
-      text: `Genetix is Asad's flagship multi-model AI website builder (${p?.techStack.slice(0, 5).join(", ")}). It routes across Gemini, Groq, and OpenAI with automatic fallback, live Desktop/Tablet/Mobile sandboxed previews, Socket.io collaboration, and 1-click clean ZIP export.`,
+      text: "Interested in hiring or collaborating with Mohd Asad Ansari? He is a 2026 Computer Science Engineer (GLA University) with 1+ year of full-stack experience in Next.js, React, TypeScript, Node.js, and Django, plus 1011+ LeetCode problems solved.",
+      sections: [
+        {
+          title: "Quick Actions",
+          body: "Send a direct message via the Contact form, connect on LinkedIn, or view his Resume & GitHub below.",
+        },
+      ],
       links: [
-        { label: "View Genetix Details", to: "/projects/genetix" },
-        { label: "Open genetix.studio", href: "https://genetix.studio/" },
+        { label: "Open Contact Form", to: "/contact" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/asad-as2/" },
+        { label: "GitHub", href: "https://github.com/asad-as1" },
+        {
+          label: "Resume",
+          href: "https://drive.google.com/file/d/1WCq0TV85ZPWoQ82i5ngrCRksKDpeVvZA/view?usp=sharing",
+        },
       ],
     };
   }
 
-  if (q.includes("pathcraft") || q.includes("pathfinder") || q.includes("algo")) {
+  // 3. General Projects overview
+  if (q.includes("project")) {
     return {
-      text: "PathCraft is an interactive pathfinding visualizer built in pure vanilla JavaScript with zero external dependencies. It visualizes Dijkstra, A*, BFS, and DFS at 60 FPS with custom wall drawing and recursive maze generation.",
+      text: "Here are Asad's top featured projects (ask me about any project name for full architecture, features & links):",
+      sections: [
+        {
+          title: "Featured Builds",
+          list: [
+            "Genetix — Multi-model AI website builder (genetix.studio)",
+            "PathCraft — Interactive Dijkstra/A*/BFS/DFS visualizer (pathcraft-anx.netlify.app)",
+            "EduAccess — AI semantic recall & revision platform",
+            "BlogBuddy — Full-stack blogging platform",
+            "IplCrux — Cricket analytics & match insights",
+          ],
+        },
+      ],
       links: [
-        { label: "View PathCraft Details", to: "/projects/pathcraft" },
-        { label: "Open Live App", href: "https://pathcraft-anx.netlify.app/" },
+        { label: "Browse All Projects", to: "/projects" },
+        { label: "Genetix Details", to: "/projects/genetix" },
+        { label: "PathCraft Details", to: "/projects/pathcraft" },
       ],
     };
   }
 
-  if (q.includes("eduaccess") || q.includes("recall") || q.includes("study")) {
+  if (q.includes("about asad") || q.includes("who is asad")) {
     return {
-      text: "EduAccess is an AI-assisted study & semantic recall platform built with MERN + Firebase + Gemini AI, featuring 9 protected study modules and similarity scoring.",
-      links: [{ label: "View EduAccess", to: "/projects/eduaccess" }],
+      text: "Mohd Asad Ansari is a 2026 Computer Science Engineer (GLA University) and Full-Stack Software Developer with 1+ year of experience across Next.js, React, TypeScript, Node.js, and Django.",
+      links: [
+        { label: "View Experience", to: "/experience" },
+        { label: "Explore Projects", to: "/projects" },
+      ],
     };
   }
 
@@ -104,8 +195,23 @@ const generateReply = (rawQuery) => {
     q.includes("impact")
   ) {
     return {
-      text: "At WhatBytes (Sep 2025 – Dec 2026), Asad worked as a Full-Stack Developer handling TypeScript, Django, Next.js, React, Node.js, and MongoDB. Key impact: resolved DB bottlenecks for 300+ DAU, cut Razorpay payment failures by 35%, built OTP auth for 500+ users, and slashed Socket.io support latency by 60%.",
-      links: [{ label: "Full Experience", to: "/experience" }],
+      text: "Full-Stack Developer @ WhatBytes (Sep 2025 – Dec 2026):",
+      sections: [
+        {
+          title: "Key Engineering Impact",
+          list: [
+            "Resolved critical DB querying, filtering & sorting bottlenecks for 300+ daily active users",
+            "Integrated Razorpay webhooks & signature verification, cutting payment failures by 35%",
+            "Built end-to-end JWT + SMS OTP authentication for 500+ registrations",
+            "Engineered real-time Socket.io support between POS & admin dashboard (-60% latency)",
+          ],
+        },
+        {
+          title: "Stack Used",
+          body: "TypeScript · Django · SQLite · Next.js · React · Node.js · MongoDB · Express · Socket.io · Razorpay",
+        },
+      ],
+      links: [{ label: "Full Experience Page", to: "/experience" }],
     };
   }
 
@@ -116,7 +222,21 @@ const generateReply = (rawQuery) => {
     q.includes("language")
   ) {
     return {
-      text: "Core stack: Next.js, React.js, TypeScript, Node.js, Express.js, Django, Python, Java, MongoDB, SQLite, Tailwind CSS, Socket.io, JWT, Razorpay, and Gemini/OpenAI LLM integrations.",
+      text: "Asad's Core Engineering Stack:",
+      sections: [
+        {
+          title: "Frontend",
+          body: "Next.js, React.js, TypeScript, JavaScript, Tailwind CSS, Framer Motion",
+        },
+        {
+          title: "Backend & Databases",
+          body: "Node.js, Express.js, Django, Python, Java, MongoDB, SQLite, Socket.io, REST APIs, JWT",
+        },
+        {
+          title: "AI & Integrations",
+          body: "Gemini AI, Groq, OpenAI, Razorpay Webhooks, Firebase, Git/GitHub",
+        },
+      ],
       links: [{ label: "Explore Projects", to: "/projects" }],
     };
   }
@@ -129,8 +249,22 @@ const generateReply = (rawQuery) => {
     q.includes("coding")
   ) {
     return {
-      text: "Asad has solved 1011+ problems on LeetCode (Ninja_ansari) and 1000+ DSA problems overall across LeetCode, GeeksforGeeks, HackerRank, and Codeforces. He is also a Coder of the Month (2nd), Coder of the Session (3rd), and S3 Hackathon 2nd Position winner.",
-      links: [{ label: "Coding Platforms", to: "/platforms" }],
+      text: "DSA & Competitive Programming Stats:",
+      sections: [
+        {
+          title: "Profiles & Milestones",
+          list: [
+            "1011+ LeetCode problems solved (409 Easy / 528 Medium / 74 Hard) — Ninja_ansari",
+            "563+ GitHub commits across 40+ public repositories (asad-as1)",
+            "Coder of the Month (2nd Position) & Coder of the Session (3rd Position)",
+            "Summer Synergy Showcase (S3) Hackathon — 2nd Position among 200+ teams",
+          ],
+        },
+      ],
+      links: [
+        { label: "Coding Platforms", to: "/platforms" },
+        { label: "LeetCode", href: "https://leetcode.com/u/Ninja_ansari/" },
+      ],
     };
   }
 
@@ -142,53 +276,23 @@ const generateReply = (rawQuery) => {
     q.includes("graduat")
   ) {
     return {
-      text: "Mohd Asad Ansari graduated in 2026 with a B.Tech in Computer Science & Engineering (First Division with Honours) from GLA University, Mathura.",
+      text: "Education Background:",
+      sections: [
+        {
+          title: "B.Tech in Computer Science (2022 – 2026)",
+          body: "GLA University, Mathura — First Division with Honours. Focus: DSA, OOPS, OS, DBMS, Computer Networks, Cloud Computing & Full-Stack Engineering.",
+        },
+      ],
       links: [{ label: "Education Details", to: "/education" }],
     };
   }
 
-  if (q.includes("about asad") || q.includes("who is asad")) {
-    return {
-      text: "Mohd Asad Ansari is a 2026 Computer Science Engineer (GLA University) and Full-Stack Software Developer with 1+ year of experience across Next.js, React, TypeScript, Node.js, and Django.",
-      links: [{ label: "View Experience", to: "/experience" }],
-    };
-  }
-
-  if (
-    q.includes("contact") ||
-    q.includes("reach") ||
-    q.includes("hire") ||
-    q.includes("email") ||
-    q.includes("linkedin")
-  ) {
-    return {
-      text: "You can message Asad directly via the Contact form on this site or connect on LinkedIn (/in/asad-as2).",
-      links: [
-        { label: "Open Contact Form", to: "/contact" },
-        { label: "LinkedIn", href: "https://www.linkedin.com/in/asad-as2/" },
-      ],
-    };
-  }
-
-  const matchedProject = projectsData.find(
-    (p) =>
-      q.includes(p.topic.toLowerCase()) ||
-      q.includes(p.slug.toLowerCase()) ||
-      p.techStack.some((t) => q.includes(t.toLowerCase()))
-  );
-
-  if (matchedProject) {
-    return {
-      text: `${matchedProject.topic} (${matchedProject.category}): ${matchedProject.achievement}`,
-      links: [
-        { label: `Open ${matchedProject.topic}`, to: `/projects/${matchedProject.slug}` },
-      ],
-    };
-  }
-
   return {
-    text: "I can help with Asad's projects (Genetix, PathCraft, EduAccess, BlogBuddy, IPL Crux), WhatBytes engineering impact, tech stack, DSA stats, or contact info. Try one of the quick prompts below!",
-    links: [{ label: "Browse All Projects", to: "/projects" }],
+    text: "I can give you full details on any project (type Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux, StayEase, etc.), WhatBytes experience, tech stack, DSA stats, or hiring/contact links!",
+    links: [
+      { label: "Browse All Projects", to: "/projects" },
+      { label: "Contact / Hire Me", to: "/contact" },
+    ],
   };
 };
 
@@ -219,10 +323,15 @@ const PortfolioCopilot = () => {
       const reply = generateReply(trimmed);
       setMessages((prev) => [
         ...prev,
-        { sender: "bot", text: reply.text, links: reply.links || [] },
+        {
+          sender: "bot",
+          text: reply.text,
+          sections: reply.sections || [],
+          links: reply.links || [],
+        },
       ]);
       setIsTyping(false);
-    }, 340);
+    }, 320);
   };
 
   const handleClearChat = () => {
@@ -325,6 +434,22 @@ const PortfolioCopilot = () => {
                 className={`copilot-msg ${msg.sender === "user" ? "user" : "bot"}`}
               >
                 <p>{msg.text}</p>
+
+                {msg.sections &&
+                  msg.sections.map((sec, sIdx) => (
+                    <div key={sIdx} className="copilot-msg-section">
+                      <span className="copilot-sec-title">{sec.title}</span>
+                      {sec.body && <p className="copilot-sec-body">{sec.body}</p>}
+                      {sec.list && (
+                        <ul className="copilot-sec-list">
+                          {sec.list.map((item, lIdx) => (
+                            <li key={lIdx}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+
                 {msg.links && msg.links.length > 0 && (
                   <div className="copilot-msg-links">
                     {msg.links.map((lnk, i) =>
@@ -383,7 +508,7 @@ const PortfolioCopilot = () => {
           <form className="copilot-input-row" onSubmit={handleSubmit}>
             <input
               type="text"
-              placeholder={listening ? "Listening..." : "Ask about Asad..."}
+              placeholder={listening ? "Listening..." : "Ask about any project, skill..."}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               aria-label="Ask Asad's AI Assistant"
