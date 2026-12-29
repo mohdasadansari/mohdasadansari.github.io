@@ -4,6 +4,15 @@ import { projectsData } from "../../data/projectsData";
 import "./PortfolioCopilot.css";
 
 const STORE_KEY = "asad_ai_chat_v1";
+const CHAT_THEME_KEY = "asad_ai_theme";
+const CHAT_LANG_KEY = "asad_ai_lang";
+
+const LANGS = [
+  { code: "auto", label: "🌐 Auto", speech: "en-IN" },
+  { code: "en", label: "English", speech: "en-IN" },
+  { code: "hi", label: "हिन्दी", speech: "hi-IN" },
+  { code: "hinglish", label: "Hinglish", speech: "en-IN" },
+];
 
 const QUICK_CHIPS = [
   { label: "💼 Hire Me", prompt: "hire me", isHire: true },
@@ -112,7 +121,9 @@ const FOLLOW_POOL = [
   { id: "recommend", label: "✨ Recommend a project", prompt: "Recommend a project" },
 ];
 
-const dayGreeting = () => {
+const dayGreeting = (lang = "en") => {
+  if (lang === "hi") return "नमस्ते!";
+  if (lang === "hinglish") return "Namaste!";
   const hr = new Date().getHours();
   if (hr >= 5 && hr < 12) return "Good morning!";
   if (hr >= 12 && hr < 17) return "Good afternoon!";
@@ -235,16 +246,43 @@ const RobotIcon = ({ idPrefix = "asad3d" }) => (
   </svg>
 );
 
-const generateReply = (rawQuery, askedSet) => {
+const generateReply = (rawQuery, askedSet, lang = "auto") => {
   const norm = normalize(rawQuery);
   const tokens = norm.trim().split(" ").filter(Boolean);
 
   if (!tokens.length) {
     return {
       topicId: "empty",
-      text: "Please type a question about Asad's projects, skills, or experience!",
+      text:
+        lang === "hi"
+          ? "कृपया असद के प्रोजेक्ट्स, स्किल्स या अनुभव के बारे में कोई सवाल लिखें।"
+          : lang === "hinglish"
+          ? "Please Asad ke projects, skills ya experience ke baare mein koi sawal likhein!"
+          : "Please type a question about Asad's projects, skills, or experience!",
       links: [],
       followUps: pickFollowUps("empty", askedSet),
+    };
+  }
+
+  // Date / time helper
+  if (
+    ["date", "today", "time", "day"].some((w) => hasKeyword(norm, tokens, w)) &&
+    !hasKeyword(norm, tokens, "update")
+  ) {
+    const now = new Date();
+    return {
+      topicId: "datetime",
+      text: `Today is ${now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })} (${now.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}).`,
+      links: [],
+      followUps: pickFollowUps("datetime", askedSet),
     };
   }
 
@@ -257,9 +295,16 @@ const generateReply = (rawQuery, askedSet) => {
     norm.includes(" good evening ") ||
     norm.includes(" good afternoon ")
   ) {
+    const greetText =
+      lang === "hi"
+        ? `${dayGreeting("hi")} 👋 मैं असद का AI असिस्टेंट हूँ। आप मुझसे उनके प्रोजेक्ट्स (Genetix, PathCraft, EduAccess), WhatBytes अनुभव, DSA स्टैट्स या संपर्क के बारे में पूछ सकते हैं।`
+        : lang === "hinglish"
+        ? `${dayGreeting("hinglish")} 👋 Main Asad ka AI Assistant hoon. Aap mujhse unke projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats ya contact ke baare mein puch sakte hain.`
+        : `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to hire him.`;
+
     return {
       topicId: "greeting",
-      text: `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to hire him.`,
+      text: greetText,
       links: [{ label: "Explore Projects", to: "/projects" }],
       followUps: pickFollowUps("greeting", askedSet),
     };
@@ -561,12 +606,42 @@ const PortfolioCopilot = () => {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [listening, setListening] = useState(false);
+  const [chatTheme, setChatTheme] = useState(() => {
+    try {
+      return localStorage.getItem(CHAT_THEME_KEY) || "auto";
+    } catch {
+      return "auto";
+    }
+  });
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem(CHAT_LANG_KEY) || "auto";
+    } catch {
+      return "auto";
+    }
+  });
   const [messages, setMessages] = useState(getInitialMessages);
 
   const askedRef = useRef(new Set());
   const navigate = useNavigate();
   const bottomRef = useRef(null);
   const recognizerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAT_THEME_KEY, chatTheme);
+    } catch {
+      // ignore
+    }
+  }, [chatTheme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAT_LANG_KEY, lang);
+    } catch {
+      // ignore
+    }
+  }, [lang]);
 
   useEffect(() => {
     try {
@@ -589,7 +664,7 @@ const PortfolioCopilot = () => {
     setIsTyping(true);
 
     setTimeout(() => {
-      const reply = generateReply(trimmed, askedRef.current);
+      const reply = generateReply(trimmed, askedRef.current, lang);
       if (reply.topicId) askedRef.current.add(reply.topicId);
       setMessages((prev) => [
         ...prev,
@@ -648,7 +723,8 @@ const PortfolioCopilot = () => {
     }
 
     const rec = new SpeechRec();
-    rec.lang = "en-IN";
+    const activeLang = LANGS.find((l) => l.code === lang) || LANGS[0];
+    rec.lang = activeLang.speech || "en-IN";
     rec.interimResults = false;
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
@@ -672,11 +748,21 @@ const PortfolioCopilot = () => {
     typeof window !== "undefined" &&
     Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
+  const isPanelLight =
+    chatTheme === "light" ||
+    (chatTheme === "auto" &&
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("light"));
+
+  const toggleChatTheme = () => {
+    setChatTheme(isPanelLight ? "dark" : "light");
+  };
+
   return (
     <div className="copilot-root">
       {isOpen && (
         <div
-          className="copilot-panel glass-card"
+          className={`copilot-panel glass-card ${isPanelLight ? "copilot-panel-light" : "copilot-panel-dark"}`}
           role="dialog"
           aria-label="Asad's AI Assistant"
         >
@@ -691,6 +777,37 @@ const PortfolioCopilot = () => {
               </div>
             </div>
             <div className="copilot-head-actions">
+              <select
+                className="copilot-lang-select"
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+                aria-label="Reply language"
+                title="Reply language"
+              >
+                {LANGS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="copilot-hbtn"
+                onClick={toggleChatTheme}
+                title={isPanelLight ? "Switch chat to dark mode" : "Switch chat to light mode"}
+                aria-label="Toggle chat theme"
+              >
+                {isPanelLight ? (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.5 14.6A8.5 8.5 0 019.4 3.5a8.5 8.5 0 1011.1 11.1z" />
+                  </svg>
+                ) : (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                )}
+              </button>
               <button
                 type="button"
                 className="copilot-hbtn"
