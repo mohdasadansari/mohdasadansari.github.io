@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { projectsData } from "../../data/projectsData";
 import "./PortfolioCopilot.css";
 
-const STORE_KEY = "asad_ai_chat_v1";
+const STORE_KEY = "asad_ai_chat_v2";
 const CHAT_THEME_KEY = "asad_ai_theme";
 
 const QUICK_CHIPS = [
@@ -928,8 +928,8 @@ const PortfolioCopilot = () => {
         </div>
       )}
 
-      <div className="copilot-launcher-row">
-        {!isOpen && (
+      {!isOpen && (
+        <div className="copilot-launcher-row">
           <button
             type="button"
             className="copilot-hint"
@@ -937,19 +937,19 @@ const PortfolioCopilot = () => {
           >
             Ask my AI assistant 👋
           </button>
-        )}
 
-        <button
-          type="button"
-          className="copilot-fab"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-label="Open chat with Asad's AI assistant"
-          aria-expanded={isOpen}
-          title="Ask my AI assistant"
-        >
-          <RobotIcon idPrefix="asad-fab" />
-        </button>
-      </div>
+          <button
+            type="button"
+            className="copilot-fab"
+            onClick={() => setIsOpen(true)}
+            aria-label="Open chat with Asad's AI assistant"
+            aria-expanded={isOpen}
+            title="Ask my AI assistant"
+          >
+            <RobotIcon idPrefix="asad-fab" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };
