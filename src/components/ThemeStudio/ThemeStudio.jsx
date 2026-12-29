@@ -113,7 +113,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
     () => localStorage.getItem(ACCENT_KEY) || "nebula"
   );
   const [bgId, setBgId] = useState(
-    () => localStorage.getItem(BG_KEY) || "cybergrid"
+    () => localStorage.getItem(BG_KEY) || "starfield"
   );
   const canvasRef = useRef(null);
 

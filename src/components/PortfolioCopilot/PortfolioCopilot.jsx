@@ -194,7 +194,6 @@ const generateReply = (rawQuery) => {
 
 const PortfolioCopilot = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [showHint, setShowHint] = useState(true);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [listening, setListening] = useState(false);
@@ -410,14 +409,11 @@ const PortfolioCopilot = () => {
       )}
 
       <div className="copilot-launcher-row">
-        {!isOpen && showHint && (
+        {!isOpen && (
           <button
             type="button"
             className="copilot-hint"
-            onClick={() => {
-              setIsOpen(true);
-              setShowHint(false);
-            }}
+            onClick={() => setIsOpen(true)}
           >
             Ask my AI assistant 👋
           </button>
@@ -426,10 +422,7 @@ const PortfolioCopilot = () => {
         <button
           type="button"
           className="copilot-fab"
-          onClick={() => {
-            setIsOpen((prev) => !prev);
-            setShowHint(false);
-          }}
+          onClick={() => setIsOpen((prev) => !prev)}
           aria-label="Open chat with Asad's AI assistant"
           aria-expanded={isOpen}
           title="Ask my AI assistant"
