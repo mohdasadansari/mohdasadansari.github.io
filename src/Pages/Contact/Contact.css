@@ -235,3 +235,8 @@
   line-height: 1.6;
   max-width: 420px;
 }
+
+:root.light .form-group input,
+:root.light .form-group textarea {
+  background: rgba(0, 0, 0, 0.03);
+}

@@ -79,6 +79,24 @@
   color: #ffffff;
 }
 
+:root.light .filter-tab {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+:root.light .filter-tab-count {
+  background: rgba(0, 0, 0, 0.09);
+  color: var(--text-primary);
+}
+
+:root.light .filter-tab.active .filter-tab-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+:root.light .project-btn-secondary {
+  background: rgba(0, 0, 0, 0.04);
+}
+
 /* Projects Grid */
 .projects-grid {
   display: grid;

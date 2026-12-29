@@ -209,11 +209,11 @@ const ThemeStudio = ({ isOpen, onClose }) => {
 
     const draw = () => {
       const isLight = document.documentElement.classList.contains("light");
-      const alphaBase = isLight ? 0.24 : 0.48;
+      const alphaBase = isLight ? 0.68 : 0.48;
 
       if (bgId === "matrix") {
         ctx.fillStyle = isLight
-          ? "rgba(255, 255, 255, 0.14)"
+          ? "rgba(255, 255, 255, 0.22)"
           : "rgba(3, 3, 3, 0.12)";
         ctx.fillRect(0, 0, width, height);
         ctx.font = `600 ${fontSize}px monospace`;
@@ -226,8 +226,8 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           // Bright lead character + accent trail
           ctx.fillStyle =
             Math.random() > 0.85
-              ? `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.65 : 0.9})`
-              : `rgba(${r}, ${g}, ${b}, ${isLight ? 0.32 : 0.55})`;
+              ? `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.92 : 0.9})`
+              : `rgba(${r}, ${g}, ${b}, ${isLight ? 0.72 : 0.55})`;
           ctx.fillText(char, x, y);
 
           if (y > height && Math.random() > 0.975) {
@@ -257,17 +257,17 @@ const ThemeStudio = ({ isOpen, onClose }) => {
         );
         glow.addColorStop(
           0,
-          `rgba(${r}, ${g}, ${b}, ${isLight ? 0.14 : 0.24})`
+          `rgba(${r}, ${g}, ${b}, ${isLight ? 0.26 : 0.24})`
         );
         glow.addColorStop(
           0.5,
-          `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.05 : 0.1})`
+          `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.12 : 0.1})`
         );
         glow.addColorStop(1, "transparent");
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.18 : 0.28})`;
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.36 : 0.28})`;
         ctx.lineWidth = 1;
 
         // Perspective vertical lines
@@ -284,7 +284,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
         for (let j = 0; j < numH; j++) {
           const progress = ((j + (tick % 1)) / numH);
           const y = horizonY + Math.pow(progress, 2.2) * (height - horizonY);
-          ctx.globalAlpha = progress * (isLight ? 0.4 : 0.65);
+          ctx.globalAlpha = progress * (isLight ? 0.68 : 0.65);
           ctx.beginPath();
           ctx.moveTo(0, y);
           ctx.lineTo(width, y);
@@ -301,7 +301,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           const rad =
             ring * (Math.min(width, height) * 0.11) +
             Math.sin(tick * 2 + ring) * 10;
-          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.08 : 0.13})`;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.24 : 0.13})`;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
@@ -366,7 +366,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
             const dist = Math.hypot(dx, dy);
             if (dist < maxDist) {
               const lineAlpha =
-                (1 - dist / maxDist) * (isLight ? 0.16 : 0.25);
+                (1 - dist / maxDist) * (isLight ? 0.34 : 0.25);
               ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha})`;
               ctx.lineWidth = 1;
               ctx.beginPath();
@@ -392,11 +392,11 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           const grad = ctx.createLinearGradient(0, 0, width, 0);
           grad.addColorStop(
             0,
-            `rgba(${r}, ${g}, ${b}, ${isLight ? 0.12 : 0.2})`
+            `rgba(${r}, ${g}, ${b}, ${isLight ? 0.38 : 0.2})`
           );
           grad.addColorStop(
             1,
-            `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.1 : 0.18})`
+            `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.3 : 0.18})`
           );
           ctx.strokeStyle = grad;
           ctx.lineWidth = 2.5;

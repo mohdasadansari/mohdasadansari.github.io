@@ -100,3 +100,13 @@
     font-size: 1.2rem;
   }
 }
+
+:root.light .cs-metric {
+  background: rgba(0, 0, 0, 0.035);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+:root.light .cs-pill-link {
+  background: rgba(139, 92, 246, 0.12);
+  border-color: rgba(139, 92, 246, 0.3);
+}
