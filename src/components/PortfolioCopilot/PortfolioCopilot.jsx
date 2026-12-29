@@ -5,11 +5,42 @@ import "./PortfolioCopilot.css";
 
 const QUICK_CHIPS = [
   "Genetix Architecture",
-  "WhatBytes Impact",
+  "WhatBytes Experience",
   "Core Tech Stack",
   "DSA & LeetCode",
-  "Reach Out",
+  "Contact Asad",
 ];
+
+const INITIAL_MESSAGE = {
+  sender: "bot",
+  text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about his skills, projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to contact him.",
+  links: [],
+};
+
+const RobotIcon = ({ idPrefix = "asad3d" }) => (
+  <svg className="ai-robot-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${idPrefix}-metal`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset=".55" stopColor="#e3e6ee" />
+        <stop offset="1" stopColor="#8f97a8" />
+      </linearGradient>
+      <linearGradient id={`${idPrefix}-visor`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#1e1b4b" />
+        <stop offset="1" stopColor="#090d16" />
+      </linearGradient>
+    </defs>
+    <line x1="32" y1="6" x2="32" y2="14" stroke="#cbd5e1" strokeWidth="3" strokeLinecap="round" />
+    <circle cx="32" cy="6" r="3.5" fill="var(--neon-purple, #a855f7)" />
+    <rect x="12" y="14" width="40" height="36" rx="14" fill={`url(#${idPrefix}-metal)`} />
+    <rect x="18" y="23" width="28" height="16" rx="7" fill={`url(#${idPrefix}-visor)`} />
+    <circle cx="26" cy="31" r="3.2" fill="var(--neon-purple, #a855f7)" />
+    <circle cx="38" cy="31" r="3.2" fill="var(--neon-pink, #ec4899)" />
+    <path d="M26 43 Q32 46 38 43" stroke="#475569" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <rect x="7" y="26" width="5" height="12" rx="2.5" fill="#94a3b8" />
+    <rect x="52" y="26" width="5" height="12" rx="2.5" fill="#94a3b8" />
+  </svg>
+);
 
 const generateReply = (rawQuery) => {
   const q = rawQuery.toLowerCase().trim();
@@ -18,10 +49,11 @@ const generateReply = (rawQuery) => {
     q.includes("hello") ||
     q.includes("hi") ||
     q.includes("hey") ||
-    q.includes("namaste")
+    q.includes("namaste") ||
+    q.includes("salam")
   ) {
     return {
-      text: "Hey! I'm Asad's Copilot. Ask me anything about Mohd Asad Ansari's projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or tech stack.",
+      text: "Hello! 👋 I'm Asad's AI Assistant. Ask me anything about Mohd Asad Ansari's projects, skills, WhatBytes experience, or DSA achievements.",
       links: [{ label: "Explore Projects", to: "/projects" }],
     };
   }
@@ -87,7 +119,7 @@ const generateReply = (rawQuery) => {
     q.includes("coding")
   ) {
     return {
-      text: "Asad has solved 1000+ DSA problems across LeetCode (Ninja_ansari), GeeksforGeeks, HackerRank, and Codeforces, and is a 3x Hackathon Winner + 2nd in Coder of the Month.",
+      text: "Asad has solved 1011+ problems on LeetCode (Ninja_ansari) and 1000+ DSA problems overall across LeetCode, GeeksforGeeks, HackerRank, and Codeforces. He is also a Coder of the Month (2nd), Coder of the Session (3rd), and S3 Hackathon 2nd Position winner.",
       links: [{ label: "Coding Platforms", to: "/platforms" }],
     };
   }
@@ -121,7 +153,6 @@ const generateReply = (rawQuery) => {
     };
   }
 
-  // Match any project name from projectsData
   const matchedProject = projectsData.find(
     (p) =>
       q.includes(p.topic.toLowerCase()) ||
@@ -148,16 +179,12 @@ const PortfolioCopilot = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      sender: "bot",
-      text: "Hi! I'm Asad's Copilot. Ask me about Genetix, WhatBytes experience, DSA stats, or tech stack.",
-      links: [],
-    },
-  ]);
+  const [listening, setListening] = useState(false);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
 
   const navigate = useNavigate();
   const bottomRef = useRef(null);
+  const recognizerRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -178,7 +205,39 @@ const PortfolioCopilot = () => {
         { sender: "bot", text: reply.text, links: reply.links || [] },
       ]);
       setIsTyping(false);
-    }, 360);
+    }, 340);
+  };
+
+  const handleClearChat = () => {
+    if (isTyping) return;
+    setMessages([INITIAL_MESSAGE]);
+  };
+
+  const toggleVoice = () => {
+    const SpeechRec =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    if (listening && recognizerRef.current) {
+      recognizerRef.current.stop();
+      setListening(false);
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript.trim()) {
+        sendPrompt(transcript);
+      }
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recognizerRef.current = rec;
+    setListening(true);
+    rec.start();
   };
 
   const handleSubmit = (e) => {
@@ -186,30 +245,60 @@ const PortfolioCopilot = () => {
     sendPrompt(input);
   };
 
+  const hasSpeech =
+    typeof window !== "undefined" &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+
   return (
     <div className="copilot-root">
       {isOpen && (
         <div
           className="copilot-panel glass-card"
           role="dialog"
-          aria-label="Asad's Copilot"
+          aria-label="Asad's AI Assistant"
         >
           <div className="copilot-header">
             <div className="copilot-title-wrap">
-              <span className="copilot-status-dot" aria-hidden="true" />
+              <div className="copilot-avatar">
+                <RobotIcon idPrefix="asad-head" />
+              </div>
               <div>
-                <h4>Asad&apos;s Copilot</h4>
-                <span>Portfolio Guide</span>
+                <h4>Asad&apos;s AI Assistant</h4>
+                <span>Ask anything about my profile</span>
               </div>
             </div>
-            <button
-              type="button"
-              className="copilot-close"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close Copilot"
-            >
-              &times;
-            </button>
+            <div className="copilot-head-actions">
+              <button
+                type="button"
+                className="copilot-hbtn"
+                onClick={handleClearChat}
+                title="Clear chat"
+                aria-label="Clear chat"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="copilot-hbtn copilot-close"
+                onClick={() => setIsOpen(false)}
+                title="Close"
+                aria-label="Close AI Assistant"
+              >
+                &times;
+              </button>
+            </div>
           </div>
 
           <div className="copilot-messages">
@@ -277,12 +366,25 @@ const PortfolioCopilot = () => {
           <form className="copilot-input-row" onSubmit={handleSubmit}>
             <input
               type="text"
-              placeholder="Ask about projects, skills..."
+              placeholder={listening ? "Listening..." : "Ask about Asad..."}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              aria-label="Ask Asad's Copilot"
+              aria-label="Ask Asad's AI Assistant"
             />
-            <button type="submit" aria-label="Send message">
+            {hasSpeech && (
+              <button
+                type="button"
+                className={`copilot-mic-btn ${listening ? "listening" : ""}`}
+                onClick={toggleVoice}
+                title="Voice input"
+                aria-label="Voice input"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-2.1a7 7 0 006-6.9h-2z" />
+                </svg>
+              </button>
+            )}
+            <button type="submit" className="copilot-send-btn" aria-label="Send message">
               &#10148;
             </button>
           </form>
@@ -293,23 +395,11 @@ const PortfolioCopilot = () => {
         type="button"
         className="copilot-fab"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Toggle Asad's Copilot"
+        aria-label="Open Asad's AI Assistant"
+        title="Ask AI"
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
-          <path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z" />
-        </svg>
-        <span className="copilot-fab-label">Copilot</span>
+        <RobotIcon idPrefix="asad-fab" />
+        <span className="copilot-fab-label">Ask AI</span>
       </button>
     </div>
   );

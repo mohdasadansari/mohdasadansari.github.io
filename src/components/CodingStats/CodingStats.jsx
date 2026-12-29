@@ -3,56 +3,52 @@ import "./CodingStats.css";
 
 const CodingStats = () => {
   const [lc, setLc] = useState({
-    totalSolved: 520,
-    easySolved: 210,
-    mediumSolved: 250,
-    hardSolved: 60,
-    loaded: false,
+    totalSolved: 1011,
+    easySolved: 409,
+    mediumSolved: 528,
+    hardSolved: 74,
   });
 
   const [gh, setGh] = useState({
     publicRepos: 40,
-    stars: 18,
-    loaded: false,
+    commits: 563,
   });
 
   useEffect(() => {
     let active = true;
 
     // Fetch live LeetCode stats for Ninja_ansari
-    fetch("https://leetcode-stats-api.herokuapp.com/Ninja_ansari")
+    fetch("https://leetcode-api-faisalshohag.vercel.app/Ninja_ansari")
       .then((res) => res.json())
       .then((data) => {
-        if (active && data && data.status === "success") {
+        if (active && data && typeof data.totalSolved === "number") {
           setLc({
-            totalSolved: data.totalSolved ?? 520,
-            easySolved: data.easySolved ?? 210,
-            mediumSolved: data.mediumSolved ?? 250,
-            hardSolved: data.hardSolved ?? 60,
-            loaded: true,
+            totalSolved: data.totalSolved,
+            easySolved: data.easySolved ?? 409,
+            mediumSolved: data.mediumSolved ?? 528,
+            hardSolved: data.hardSolved ?? 74,
           });
         }
       })
       .catch(() => {});
 
-    // Fetch live GitHub repo & star counts for asad-as1
+    // Fetch live GitHub repos & total commits/contributions for asad-as1
     Promise.all([
       fetch("https://api.github.com/users/asad-as1").then((r) => r.json()),
-      fetch("https://api.github.com/users/asad-as1/repos?per_page=100").then(
+      fetch("https://github-contributions-api.jogruber.de/v4/asad-as1?y=all").then(
         (r) => r.json()
       ),
     ])
-      .then(([user, repos]) => {
+      .then(([user, contrib]) => {
         if (!active) return;
         const repoCount =
           typeof user?.public_repos === "number" ? user.public_repos : 40;
-        const totalStars = Array.isArray(repos)
-          ? repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0)
-          : 18;
+        const totalCommits = contrib?.total
+          ? Object.values(contrib.total).reduce((a, b) => a + b, 0)
+          : 563;
         setGh({
           publicRepos: repoCount,
-          stars: totalStars,
-          loaded: true,
+          commits: totalCommits || 563,
         });
       })
       .catch(() => {});
@@ -67,7 +63,7 @@ const CodingStats = () => {
       <div className="cs-header">
         <div>
           <h3>Live LeetCode &amp; GitHub</h3>
-          <p>Problem solving &amp; open-source repositories</p>
+          <p>Problem solving &amp; commit activity</p>
         </div>
         <div className="cs-links">
           <a
@@ -105,8 +101,8 @@ const CodingStats = () => {
           <span>Public Repositories</span>
         </div>
         <div className="cs-metric">
-          <strong>{gh.stars}</strong>
-          <span>GitHub Stars</span>
+          <strong>{gh.commits}+</strong>
+          <span>GitHub Commits</span>
         </div>
       </div>
     </div>

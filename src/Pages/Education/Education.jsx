@@ -27,9 +27,9 @@ const Education = () => {
         "Web Development"
       ],
       achievements: [
-        "Secured 2nd position in Coder of the Month",
-        "Active member of coding club",
-        "Completed multiple hackathons"
+        "Secured 2nd position in Coder of the Month (DSA Hackathon)",
+        "Secured 3rd position in Coder of the Session (DSA Hackathon)",
+        "Secured 2nd position in Summer Synergy Showcase (S3) Hackathon"
       ],
       delay: 0.2
     },

@@ -46,8 +46,11 @@ export const ACCENT_THEMES = [
 
 export const BG_EFFECTS = [
   { id: "clean", name: "Clean" },
-  { id: "starfield", name: "Starfield Warp" },
+  { id: "cybergrid", name: "3D Cyber Grid" },
+  { id: "matrix", name: "Code Rain" },
+  { id: "vortex", name: "Plasma Vortex" },
   { id: "neural", name: "Neural Mesh" },
+  { id: "starfield", name: "Starfield Warp" },
   { id: "aurora", name: "Aurora Waves" },
 ];
 
@@ -90,7 +93,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
     () => localStorage.getItem(ACCENT_KEY) || "nebula"
   );
   const [bgId, setBgId] = useState(
-    () => localStorage.getItem(BG_KEY) || "neural"
+    () => localStorage.getItem(BG_KEY) || "cybergrid"
   );
   const canvasRef = useRef(null);
 
@@ -136,37 +139,176 @@ const ThemeStudio = ({ isOpen, onClose }) => {
     const [r, g, b] = hexToRgb(chosen.primary);
     const [r2, g2, b2] = hexToRgb(chosen.secondary);
 
-    const onResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", onResize);
-
-    // Prepare particles/stars depending on mode
     const isMobile = width < 768;
-    const count = bgId === "starfield" ? (isMobile ? 55 : 100) : isMobile ? 28 : 52;
-    const nodes = Array.from({ length: count }, () => ({
+
+    // Matrix Code Rain state
+    const fontSize = isMobile ? 14 : 16;
+    let columns = Math.ceil(width / fontSize);
+    let drops = Array.from({ length: columns }, () =>
+      Math.floor((Math.random() * height) / fontSize)
+    );
+    const glyphs = "01{}[]<>/\\=+*#@$&ASAD";
+
+    // Neural / Starfield state
+    const count =
+      bgId === "starfield"
+        ? isMobile
+          ? 70
+          : 130
+        : bgId === "vortex"
+        ? isMobile
+          ? 65
+          : 120
+        : isMobile
+        ? 30
+        : 58;
+
+    const nodes = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       z: Math.random() * width,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      size: Math.random() * 1.8 + 0.8,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      size: Math.random() * 2 + 0.9,
+      angle: (idx / count) * Math.PI * 2,
+      radius: 40 + Math.random() * (Math.min(width, height) * 0.45),
+      speed: (Math.random() * 0.008 + 0.003) * (idx % 2 === 0 ? 1 : -1),
     }));
+
+    const onResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      columns = Math.ceil(width / fontSize);
+      drops = Array.from({ length: columns }, () =>
+        Math.floor((Math.random() * height) / fontSize)
+      );
+    };
+    window.addEventListener("resize", onResize);
 
     let tick = 0;
 
     const draw = () => {
-      ctx.clearRect(0, 0, width, height);
       const isLight = document.documentElement.classList.contains("light");
-      const alphaBase = isLight ? 0.22 : 0.42;
+      const alphaBase = isLight ? 0.24 : 0.48;
 
-      if (bgId === "starfield") {
+      if (bgId === "matrix") {
+        ctx.fillStyle = isLight
+          ? "rgba(255, 255, 255, 0.14)"
+          : "rgba(3, 3, 3, 0.12)";
+        ctx.fillRect(0, 0, width, height);
+        ctx.font = `600 ${fontSize}px monospace`;
+
+        for (let i = 0; i < drops.length; i++) {
+          const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+
+          // Bright lead character + accent trail
+          ctx.fillStyle =
+            Math.random() > 0.85
+              ? `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.65 : 0.9})`
+              : `rgba(${r}, ${g}, ${b}, ${isLight ? 0.32 : 0.55})`;
+          ctx.fillText(char, x, y);
+
+          if (y > height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i] += 0.65;
+        }
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (bgId === "cybergrid") {
+        tick += 0.025;
+        const horizonY = height * 0.42;
+        const vanishX = width * 0.5;
+
+        // Horizon glow
+        const glow = ctx.createRadialGradient(
+          vanishX,
+          horizonY,
+          10,
+          vanishX,
+          horizonY,
+          width * 0.55
+        );
+        glow.addColorStop(
+          0,
+          `rgba(${r}, ${g}, ${b}, ${isLight ? 0.14 : 0.24})`
+        );
+        glow.addColorStop(
+          0.5,
+          `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.05 : 0.1})`
+        );
+        glow.addColorStop(1, "transparent");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.18 : 0.28})`;
+        ctx.lineWidth = 1;
+
+        // Perspective vertical lines
+        const numV = isMobile ? 12 : 22;
+        for (let i = -numV; i <= numV; i++) {
+          ctx.beginPath();
+          ctx.moveTo(vanishX + i * 18, horizonY);
+          ctx.lineTo(vanishX + i * (width / 7), height);
+          ctx.stroke();
+        }
+
+        // Moving horizontal perspective lines
+        const numH = 14;
+        for (let j = 0; j < numH; j++) {
+          const progress = ((j + (tick % 1)) / numH);
+          const y = horizonY + Math.pow(progress, 2.2) * (height - horizonY);
+          ctx.globalAlpha = progress * (isLight ? 0.4 : 0.65);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      } else if (bgId === "vortex") {
+        tick += 0.015;
+        const cx = width / 2;
+        const cy = height / 2;
+
+        // Concentric pulsing rings
+        for (let ring = 1; ring <= 4; ring++) {
+          const rad =
+            ring * (Math.min(width, height) * 0.11) +
+            Math.sin(tick * 2 + ring) * 10;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${isLight ? 0.08 : 0.13})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Swirling orbital nodes
+        for (let i = 0; i < nodes.length; i++) {
+          const p = nodes[i];
+          p.angle += p.speed;
+          const px = cx + Math.cos(p.angle) * p.radius;
+          const py = cy + Math.sin(p.angle) * (p.radius * 0.62);
+
+          ctx.fillStyle =
+            i % 3 === 0
+              ? `rgba(${r2}, ${g2}, ${b2}, ${alphaBase})`
+              : `rgba(${r}, ${g}, ${b}, ${alphaBase})`;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (bgId === "starfield") {
         const cx = width / 2;
         const cy = height / 2;
         for (let i = 0; i < nodes.length; i++) {
           const s = nodes[i];
-          s.z -= 1.8;
+          s.z -= 2.2;
           if (s.z <= 1) {
             s.x = Math.random() * width;
             s.y = Math.random() * height;
@@ -176,7 +318,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           const px = (s.x - cx) * k + cx;
           const py = (s.y - cy) * k + cy;
           if (px >= 0 && px <= width && py >= 0 && py <= height) {
-            const radius = Math.max(0.6, (1 - s.z / width) * 2.5);
+            const radius = Math.max(0.7, (1 - s.z / width) * 2.8);
             ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alphaBase})`;
             ctx.beginPath();
             ctx.arc(px, py, radius, 0, Math.PI * 2);
@@ -184,7 +326,7 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           }
         }
       } else if (bgId === "neural") {
-        const maxDist = isMobile ? 95 : 135;
+        const maxDist = isMobile ? 95 : 140;
         for (let i = 0; i < nodes.length; i++) {
           const p = nodes[i];
           p.x += p.vx;
@@ -203,7 +345,8 @@ const ThemeStudio = ({ isOpen, onClose }) => {
             const dy = p.y - q.y;
             const dist = Math.hypot(dx, dy);
             if (dist < maxDist) {
-              const lineAlpha = (1 - dist / maxDist) * (isLight ? 0.14 : 0.22);
+              const lineAlpha =
+                (1 - dist / maxDist) * (isLight ? 0.16 : 0.25);
               ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${lineAlpha})`;
               ctx.lineWidth = 1;
               ctx.beginPath();
@@ -214,29 +357,29 @@ const ThemeStudio = ({ isOpen, onClose }) => {
           }
         }
       } else if (bgId === "aurora") {
-        tick += 0.012;
-        for (let w = 0; w < 3; w++) {
+        tick += 0.014;
+        for (let w = 0; w < 4; w++) {
           ctx.beginPath();
-          const waveY = height * (0.3 + w * 0.22);
+          const waveY = height * (0.25 + w * 0.18);
           ctx.moveTo(0, waveY);
-          for (let x = 0; x <= width; x += 28) {
+          for (let x = 0; x <= width; x += 26) {
             const y =
               waveY +
-              Math.sin(x * 0.004 + tick + w * 1.4) * 38 +
-              Math.cos(x * 0.002 - tick * 0.7) * 24;
+              Math.sin(x * 0.004 + tick + w * 1.4) * 42 +
+              Math.cos(x * 0.002 - tick * 0.7) * 26;
             ctx.lineTo(x, y);
           }
           const grad = ctx.createLinearGradient(0, 0, width, 0);
           grad.addColorStop(
             0,
-            `rgba(${r}, ${g}, ${b}, ${isLight ? 0.1 : 0.16})`
+            `rgba(${r}, ${g}, ${b}, ${isLight ? 0.12 : 0.2})`
           );
           grad.addColorStop(
             1,
-            `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.08 : 0.14})`
+            `rgba(${r2}, ${g2}, ${b2}, ${isLight ? 0.1 : 0.18})`
           );
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 2.5;
           ctx.stroke();
         }
       }

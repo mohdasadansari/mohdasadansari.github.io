@@ -13,7 +13,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 18px;
+  padding: 8px 16px 8px 10px;
   border-radius: 999px;
   border: 1px solid rgba(168, 85, 247, 0.45);
   background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
@@ -21,19 +21,25 @@
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 26px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 8px 26px rgba(168, 85, 247, 0.42);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .copilot-fab:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(168, 85, 247, 0.55);
+  box-shadow: 0 12px 32px rgba(168, 85, 247, 0.58);
+}
+
+.copilot-fab .ai-robot-svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
 }
 
 .copilot-panel {
-  width: 370px;
+  width: 375px;
   max-width: calc(100vw - 28px);
-  height: 490px;
+  height: 500px;
   max-height: calc(100vh - 170px);
   border-radius: 22px;
   background: var(--header-bg);
@@ -50,7 +56,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -60,17 +66,26 @@
   gap: 10px;
 }
 
-.copilot-status-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 8px #22c55e;
+.copilot-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+}
+
+.copilot-avatar .ai-robot-svg {
+  width: 100%;
+  height: 100%;
 }
 
 .copilot-title-wrap h4 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -80,16 +95,34 @@
   color: var(--text-secondary);
 }
 
-.copilot-close {
+.copilot-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copilot-hbtn {
   width: 30px;
   height: 30px;
   border-radius: 8px;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copilot-hbtn:hover {
+  border-color: var(--neon-purple);
   color: var(--text-primary);
+}
+
+.copilot-close {
   font-size: 1.2rem;
   line-height: 1;
-  cursor: pointer;
 }
 
 .copilot-messages {
@@ -213,7 +246,7 @@
 
 .copilot-input-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   padding: 10px 12px;
   border-top: 1px solid var(--glass-border);
 }
@@ -234,7 +267,25 @@
   border-color: var(--neon-purple);
 }
 
-.copilot-input-row button {
+.copilot-mic-btn {
+  width: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.copilot-mic-btn.listening {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.copilot-send-btn {
   width: 38px;
   border-radius: 10px;
   border: none;
@@ -251,7 +302,7 @@
   }
 
   .copilot-fab {
-    padding: 10px 14px;
+    padding: 8px 13px 8px 8px;
     font-size: 0.82rem;
   }
 
