@@ -5,14 +5,6 @@ import "./PortfolioCopilot.css";
 
 const STORE_KEY = "asad_ai_chat_v1";
 const CHAT_THEME_KEY = "asad_ai_theme";
-const CHAT_LANG_KEY = "asad_ai_lang";
-
-const LANGS = [
-  { code: "auto", label: "🌐 Auto", speech: "en-IN" },
-  { code: "en", label: "English", speech: "en-IN" },
-  { code: "hi", label: "हिन्दी", speech: "hi-IN" },
-  { code: "hinglish", label: "Hinglish", speech: "en-IN" },
-];
 
 const QUICK_CHIPS = [
   { label: "💼 Hire Me", prompt: "hire me", isHire: true },
@@ -121,9 +113,7 @@ const FOLLOW_POOL = [
   { id: "recommend", label: "✨ Recommend a project", prompt: "Recommend a project" },
 ];
 
-const dayGreeting = (lang = "en") => {
-  if (lang === "hi") return "नमस्ते!";
-  if (lang === "hinglish") return "Namaste!";
+const dayGreeting = () => {
   const hr = new Date().getHours();
   if (hr >= 5 && hr < 12) return "Good morning!";
   if (hr >= 12 && hr < 17) return "Good afternoon!";
@@ -246,21 +236,33 @@ const RobotIcon = ({ idPrefix = "asad3d" }) => (
   </svg>
 );
 
-const generateReply = (rawQuery, askedSet, lang = "auto") => {
+const generateReply = (rawQuery, askedSet) => {
   const norm = normalize(rawQuery);
   const tokens = norm.trim().split(" ").filter(Boolean);
 
   if (!tokens.length) {
     return {
       topicId: "empty",
-      text:
-        lang === "hi"
-          ? "कृपया असद के प्रोजेक्ट्स, स्किल्स या अनुभव के बारे में कोई सवाल लिखें।"
-          : lang === "hinglish"
-          ? "Please Asad ke projects, skills ya experience ke baare mein koi sawal likhein!"
-          : "Please type a question about Asad's projects, skills, or experience!",
+      text: "Please type a question about Asad's projects, skills, or experience!",
       links: [],
       followUps: pickFollowUps("empty", askedSet),
+    };
+  }
+
+  // Guard against inappropriate / off-topic queries
+  if (
+    ["porn", "xxx", "sex", "nude", "nsfw", "adult", "fuck", "shit", "bitch", "movie", "song", "lyrics", "weather outside", "joke", "jokes", "cricket score", "bitcoin", "crypto"].some(
+      (w) => hasKeyword(norm, tokens, w)
+    )
+  ) {
+    return {
+      topicId: "offtopic",
+      text: "I'm Asad's dedicated Portfolio Assistant — I'm only built to help with Mohd Asad Ansari's skills, projects, work experience, education, and professional contact info. I'm not made for unrelated or off-topic requests.",
+      links: [
+        { label: "Explore Projects", to: "/projects" },
+        { label: "💼 Hire / Contact Asad", to: "/contact" },
+      ],
+      followUps: pickFollowUps("offtopic", askedSet),
     };
   }
 
@@ -295,16 +297,9 @@ const generateReply = (rawQuery, askedSet, lang = "auto") => {
     norm.includes(" good evening ") ||
     norm.includes(" good afternoon ")
   ) {
-    const greetText =
-      lang === "hi"
-        ? `${dayGreeting("hi")} 👋 मैं असद का AI असिस्टेंट हूँ। आप मुझसे उनके प्रोजेक्ट्स (Genetix, PathCraft, EduAccess), WhatBytes अनुभव, DSA स्टैट्स या संपर्क के बारे में पूछ सकते हैं।`
-        : lang === "hinglish"
-        ? `${dayGreeting("hinglish")} 👋 Main Asad ka AI Assistant hoon. Aap mujhse unke projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats ya contact ke baare mein puch sakte hain.`
-        : `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to hire him.`;
-
     return {
       topicId: "greeting",
-      text: greetText,
+      text: `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to hire him.`,
       links: [{ label: "Explore Projects", to: "/projects" }],
       followUps: pickFollowUps("greeting", askedSet),
     };
@@ -554,7 +549,7 @@ const generateReply = (rawQuery, askedSet, lang = "auto") => {
 
   // 11. About Asad / Site features
   if (
-    ["about", "who", "asad", "site", "website", "feature", "theme", "3d"].some((k) =>
+    ["about", "who is asad", "asad", "this site", "this website", "portfolio features", "theme", "3d"].some((k) =>
       hasKeyword(norm, tokens, k)
     )
   ) {
@@ -569,10 +564,10 @@ const generateReply = (rawQuery, askedSet, lang = "auto") => {
     };
   }
 
-  // Graceful fallback
+  // Graceful fallback for any other out-of-scope / random queries
   return {
     topicId: "fallback",
-    text: "Sorry, I couldn't find an exact match for that in Asad's profile. 🙂 You can ask about any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux), his WhatBytes experience, tech stack, DSA stats, or click Hire Me below!",
+    text: "I'm Asad's dedicated Portfolio Assistant — I'm only built to share verified details about Mohd Asad Ansari's engineering skills, projects, experience, education, and contact info. I'm not made for unrelated queries.",
     links: [
       { label: "Browse All Projects", to: "/projects" },
       { label: "💼 Hire / Contact Asad", to: "/contact" },
@@ -613,13 +608,6 @@ const PortfolioCopilot = () => {
       return "auto";
     }
   });
-  const [lang, setLang] = useState(() => {
-    try {
-      return localStorage.getItem(CHAT_LANG_KEY) || "auto";
-    } catch {
-      return "auto";
-    }
-  });
   const [messages, setMessages] = useState(getInitialMessages);
 
   const askedRef = useRef(new Set());
@@ -634,14 +622,6 @@ const PortfolioCopilot = () => {
       // ignore
     }
   }, [chatTheme]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CHAT_LANG_KEY, lang);
-    } catch {
-      // ignore
-    }
-  }, [lang]);
 
   useEffect(() => {
     try {
@@ -664,7 +644,7 @@ const PortfolioCopilot = () => {
     setIsTyping(true);
 
     setTimeout(() => {
-      const reply = generateReply(trimmed, askedRef.current, lang);
+      const reply = generateReply(trimmed, askedRef.current);
       if (reply.topicId) askedRef.current.add(reply.topicId);
       setMessages((prev) => [
         ...prev,
@@ -723,8 +703,7 @@ const PortfolioCopilot = () => {
     }
 
     const rec = new SpeechRec();
-    const activeLang = LANGS.find((l) => l.code === lang) || LANGS[0];
-    rec.lang = activeLang.speech || "en-IN";
+    rec.lang = "en-IN";
     rec.interimResults = false;
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
@@ -777,19 +756,6 @@ const PortfolioCopilot = () => {
               </div>
             </div>
             <div className="copilot-head-actions">
-              <select
-                className="copilot-lang-select"
-                value={lang}
-                onChange={(e) => setLang(e.target.value)}
-                aria-label="Reply language"
-                title="Reply language"
-              >
-                {LANGS.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
               <button
                 type="button"
                 className="copilot-hbtn"
