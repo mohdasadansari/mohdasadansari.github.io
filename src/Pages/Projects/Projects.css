@@ -97,6 +97,18 @@
   background: rgba(0, 0, 0, 0.04);
 }
 
+.project-btn-ai {
+  color: var(--text-accent);
+  border-color: rgba(168, 85, 247, 0.35);
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.project-btn-ai:hover {
+  transform: translateY(-2px);
+  border-color: var(--neon-purple);
+  background: rgba(168, 85, 247, 0.2);
+}
+
 /* Projects Grid */
 .projects-grid {
   display: grid;

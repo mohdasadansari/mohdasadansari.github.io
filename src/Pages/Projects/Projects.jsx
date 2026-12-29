@@ -139,6 +139,16 @@ const Projects = () => {
                   >
                     View Details
                   </button>
+                  <button
+                    type="button"
+                    className="project-btn project-btn-ai"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      window.openAsadAI?.(`Tell me about ${project.topic}`);
+                    }}
+                  >
+                    ✨ Ask AI
+                  </button>
                 </div>
               </div>
             </motion.div>

@@ -3,52 +3,169 @@ import { useNavigate } from "react-router-dom";
 import { projectsData } from "../../data/projectsData";
 import "./PortfolioCopilot.css";
 
+const STORE_KEY = "asad_ai_chat_v1";
+
 const QUICK_CHIPS = [
-  "💼 Hire Me",
-  "About Asad",
-  "Genetix",
-  "PathCraft",
-  "Projects",
-  "Experience",
-  "DSA & LeetCode",
-  "Contact",
+  { label: "💼 Hire Me", prompt: "hire me", isHire: true },
+  { label: "About Asad", prompt: "Tell me about Asad" },
+  { label: "Skills", prompt: "What are his skills?" },
+  { label: "Projects", prompt: "Show me his projects" },
+  { label: "✨ Recommend a project", prompt: "Recommend a project" },
+  { label: "Experience", prompt: "What is his work experience?" },
+  { label: "Education", prompt: "What is his education?" },
+  { label: "DSA & LeetCode", prompt: "Tell me about his DSA and LeetCode stats" },
+  { label: "Contact", prompt: "How can I contact him?" },
 ];
 
-const INITIAL_MESSAGE = {
-  sender: "bot",
-  text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about his skills, any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux...), WhatBytes experience, DSA stats, or how to hire/contact him.",
-  links: [],
-};
-
 const PROJECT_ALIASES = {
-  genetix: ["genetix", "website builder", "ai builder"],
-  pathcraft: ["pathcraft", "pathfinder", "path finder", "dijkstra", "a*"],
-  eduaccess: ["eduaccess", "edu access", "recall", "revision"],
-  blogbuddy: ["blogbuddy", "blog buddy", "megablog", "mega blog"],
+  genetix: ["genetix", "website builder", "ai builder", "prompt to website"],
+  pathcraft: ["pathcraft", "pathfinder", "path finder", "dijkstra", "astar", "bfs", "dfs", "maze"],
+  eduaccess: ["eduaccess", "edu access", "recall", "revision", "semantic"],
+  blogbuddy: ["blogbuddy", "blog buddy", "megablog", "mega blog", "blogging"],
   iplcrux: ["iplcrux", "ipl crux", "ipl", "cricket"],
-  stayease: ["stayease", "stay ease", "wanderlust", "hotel"],
-  addressbook: ["addressbook", "address book"],
-  portfolio: ["portfolio"],
+  stayease: ["stayease", "stay ease", "wanderlust", "hotel", "booking"],
+  addressbook: ["addressbook", "address book", "contacts app"],
+  portfolio: ["this portfolio", "portfolio project"],
   "shopping-cart": ["shopping cart", "shopping-cart", "ecommerce", "cart"],
-  "weather-app": ["weather app", "weather-app", "weather"],
-  "bubble-changer": ["bubble changer", "bubble-changer", "bubble"],
+  "weather-app": ["weather app", "weather-app", "weather", "forecast"],
+  "bubble-changer": ["bubble changer", "bubble-changer", "bubble", "game"],
 };
 
-const findProjectInQuery = (q) => {
-  for (const project of projectsData) {
-    const aliases = PROJECT_ALIASES[project.slug] || [];
+const SKILL_CONTEXT = [
+  {
+    name: "Next.js",
+    keys: ["nextjs", "next"],
+    detail: "Used in Genetix (multi-model AI website builder) and production frontend interfaces at WhatBytes.",
+  },
+  {
+    name: "React.js",
+    keys: ["reactjs", "react"],
+    detail: "Core frontend framework across Genetix, EduAccess, BlogBuddy, IplCrux, and WhatBytes.",
+  },
+  {
+    name: "TypeScript",
+    keys: ["typescript", "ts"],
+    detail: "Used in production systems at WhatBytes for type-safe full-stack engineering.",
+  },
+  {
+    name: "Node.js & Express",
+    keys: ["nodejs", "node", "express", "expressjs"],
+    detail: "Backend runtime powering Genetix, EduAccess, StayEase, and RESTful APIs at WhatBytes.",
+  },
+  {
+    name: "Django & Python",
+    keys: ["django", "python"],
+    detail: "Used at WhatBytes for backend APIs, database optimization, and system stability.",
+  },
+  {
+    name: "Socket.io",
+    keys: ["socketio", "socket", "websocket", "websockets", "realtime"],
+    detail: "Engineered real-time bidirectional workflows in Genetix and slashed support latency by 60% at WhatBytes.",
+  },
+  {
+    name: "Razorpay & Payments",
+    keys: ["razorpay", "payment", "payments", "webhook"],
+    detail: "Integrated Razorpay with secure webhook signature verification at WhatBytes, cutting payment failures by 35%.",
+  },
+  {
+    name: "MongoDB & SQLite",
+    keys: ["mongodb", "mongo", "sqlite", "sql", "database", "dbms"],
+    detail: "Primary databases across Genetix, EduAccess, StayEase, and WhatBytes (300+ DAU).",
+  },
+  {
+    name: "Gemini AI / LLMs",
+    keys: ["gemini", "openai", "groq", "llm", "llms"],
+    detail: "Built multi-provider LLM fallback routing in Genetix and semantic recall scoring in EduAccess.",
+  },
+];
+
+const INTERESTS = [
+  {
+    label: "AI & LLMs",
+    keys: ["ai", "llm", "llms", "gemini", "openai", "genai", "generative"],
+    picks: ["genetix", "eduaccess"],
+  },
+  {
+    label: "Full-Stack MERN / Next.js",
+    keys: ["full stack", "fullstack", "mern", "nextjs", "react", "node", "backend", "web"],
+    picks: ["genetix", "blogbuddy", "stayease"],
+  },
+  {
+    label: "Algorithms & DSA",
+    keys: ["algorithm", "algorithms", "dsa", "graph", "dijkstra", "visualizer"],
+    picks: ["pathcraft"],
+  },
+  {
+    label: "Frontend & UI",
+    keys: ["frontend", "ui", "css", "javascript", "interactive"],
+    picks: ["pathcraft", "iplcrux", "weather-app"],
+  },
+];
+
+const FOLLOW_POOL = [
+  { id: "projects", label: "Explore Projects", prompt: "Show me his projects" },
+  { id: "experience", label: "WhatBytes Experience", prompt: "What is his work experience?" },
+  { id: "skills", label: "Core Tech Stack", prompt: "What are his skills?" },
+  { id: "dsa", label: "DSA & LeetCode", prompt: "Tell me about his DSA and LeetCode stats" },
+  { id: "education", label: "Education", prompt: "What is his education?" },
+  { id: "hire", label: "💼 Hire Me", prompt: "hire me" },
+  { id: "recommend", label: "✨ Recommend a project", prompt: "Recommend a project" },
+];
+
+const dayGreeting = () => {
+  const hr = new Date().getHours();
+  if (hr >= 5 && hr < 12) return "Good morning!";
+  if (hr >= 12 && hr < 17) return "Good afternoon!";
+  return "Good evening!";
+};
+
+const normalize = (text) =>
+  ` ${String(text)
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/next\.js/g, "nextjs")
+    .replace(/react\.js/g, "reactjs")
+    .replace(/socket\.io/g, "socketio")
+    .replace(/node\.js/g, "nodejs")
+    .replace(/express\.js/g, "expressjs")
+    .replace(/[^a-z0-9+#*]+/g, " ")
+    .trim()} `;
+
+const hasKeyword = (norm, tokens, key) => {
+  if (key.includes(" ")) return norm.includes(` ${key} `);
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i] === key) return true;
     if (
-      q.includes(project.topic.toLowerCase()) ||
-      q.includes(project.slug.toLowerCase()) ||
-      aliases.some((alias) => q.includes(alias))
+      key.length >= 5 &&
+      tokens[i].startsWith(key) &&
+      tokens[i].length - key.length <= 3
     ) {
-      return project;
+      return true;
     }
   }
-  return null;
+  return false;
 };
 
-const formatProjectReply = (p) => {
+const pickFollowUps = (currentTopicId, askedSet) => {
+  const next = [];
+  for (const item of FOLLOW_POOL) {
+    if (item.id !== currentTopicId && !askedSet.has(item.id)) {
+      next.push(item);
+    }
+    if (next.length >= 3) break;
+  }
+  if (next.length < 2) {
+    for (const item of FOLLOW_POOL) {
+      if (item.id !== currentTopicId && !next.some((n) => n.id === item.id)) {
+        next.push(item);
+      }
+      if (next.length >= 3) break;
+    }
+  }
+  return next;
+};
+
+const formatProjectReply = (p, askedSet) => {
   const links = [{ label: "View Full Details", to: `/projects/${p.slug}` }];
   if (p.link && p.link.startsWith("http")) {
     links.push({ label: "Live Project", href: p.link });
@@ -57,7 +174,22 @@ const formatProjectReply = (p) => {
     links.push({ label: "GitHub", href: p.github });
   }
 
+  // Suggest next 2 projects in list
+  const idx = projectsData.findIndex((item) => item.slug === p.slug);
+  const nextProjects = [
+    projectsData[(idx + 1) % projectsData.length],
+    projectsData[(idx + 2) % projectsData.length],
+  ];
+  const followUps = [
+    ...nextProjects.map((np) => ({
+      label: `Next: ${np.topic}`,
+      prompt: `Tell me about ${np.topic}`,
+    })),
+    ...pickFollowUps(`p-${p.slug}`, askedSet).slice(0, 1),
+  ];
+
   return {
+    topicId: `p-${p.slug}`,
     text: `${p.topic} (${p.category}) — ${p.summary}`,
     sections: [
       { title: "Problem Solved", body: p.problemSolved },
@@ -66,6 +198,7 @@ const formatProjectReply = (p) => {
       { title: "Impact", list: p.impactStats },
     ],
     links,
+    followUps,
   };
 };
 
@@ -102,157 +235,241 @@ const RobotIcon = ({ idPrefix = "asad3d" }) => (
   </svg>
 );
 
-const generateReply = (rawQuery) => {
-  const q = rawQuery.toLowerCase().trim();
+const generateReply = (rawQuery, askedSet) => {
+  const norm = normalize(rawQuery);
+  const tokens = norm.trim().split(" ").filter(Boolean);
 
+  if (!tokens.length) {
+    return {
+      topicId: "empty",
+      text: "Please type a question about Asad's projects, skills, or experience!",
+      links: [],
+      followUps: pickFollowUps("empty", askedSet),
+    };
+  }
+
+  // 1. Greetings / Thanks
   if (
-    q === "hi" ||
-    q === "hello" ||
-    q === "hey" ||
-    q.includes("namaste") ||
-    q.includes("salam")
+    ["hi", "hello", "hey", "hii", "namaste", "salam", "assalamualaikum"].some((w) =>
+      hasKeyword(norm, tokens, w)
+    ) ||
+    norm.includes(" good morning ") ||
+    norm.includes(" good evening ") ||
+    norm.includes(" good afternoon ")
   ) {
     return {
-      text: "Hello! 👋 I'm Asad's AI Assistant. Ask me about any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux), his WhatBytes experience, DSA stats, or how to hire him.",
+      topicId: "greeting",
+      text: `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his projects (Genetix, PathCraft, EduAccess), WhatBytes experience, DSA stats, or how to hire him.`,
       links: [{ label: "Explore Projects", to: "/projects" }],
+      followUps: pickFollowUps("greeting", askedSet),
     };
   }
 
-  // 1. Check specific project match first so manual queries return full details
-  const matchedProject = findProjectInQuery(q);
-  if (matchedProject) {
-    return formatProjectReply(matchedProject);
-  }
-
-  // 2. Hire Me / Contact
   if (
-    q.includes("hire") ||
-    q.includes("contact") ||
-    q.includes("reach") ||
-    q.includes("email") ||
-    q.includes("linkedin") ||
-    q.includes("resume")
+    ["thanks", "thank", "thankyou", "shukriya", "dhanyavad", "awesome", "great", "nice"].some((w) =>
+      hasKeyword(norm, tokens, w)
+    )
   ) {
     return {
-      text: "Interested in hiring or collaborating with Mohd Asad Ansari? He is a 2026 Computer Science Engineer (GLA University) with 1+ year of full-stack experience in Next.js, React, TypeScript, Node.js, and Django, plus 1011+ LeetCode problems solved.",
-      sections: [
-        {
-          title: "Quick Actions",
-          body: "Send a direct message via the Contact form, connect on LinkedIn, or view his Resume & GitHub below.",
-        },
-      ],
-      links: [
-        { label: "Open Contact Form", to: "/contact" },
-        { label: "LinkedIn", href: "https://www.linkedin.com/in/asad-as2/" },
-        { label: "GitHub", href: "https://github.com/asad-as1" },
-        {
-          label: "Resume",
-          href: "https://drive.google.com/file/d/1WCq0TV85ZPWoQ82i5ngrCRksKDpeVvZA/view?usp=sharing",
-        },
-      ],
+      topicId: "thanks",
+      text: "You're welcome! 😊 Let me know if you'd like to explore any project or reach out to Asad.",
+      links: [],
+      followUps: pickFollowUps("thanks", askedSet),
     };
   }
 
-  // 3. General Projects overview
-  if (q.includes("project")) {
+  // 2. Specific Project Match (weighted / exact alias check)
+  for (const project of projectsData) {
+    const aliases = PROJECT_ALIASES[project.slug] || [];
+    if (
+      hasKeyword(norm, tokens, project.topic.toLowerCase()) ||
+      hasKeyword(norm, tokens, project.slug.toLowerCase()) ||
+      aliases.some((alias) => hasKeyword(norm, tokens, alias))
+    ) {
+      return formatProjectReply(project, askedSet);
+    }
+  }
+
+  // 3. Project Recommendation Flow
+  if (
+    ["recommend", "recommendation", "suggest", "suggestion", "which project", "best project", "top project"].some(
+      (k) => hasKeyword(norm, tokens, k)
+    )
+  ) {
+    for (const interest of INTERESTS) {
+      if (interest.keys.some((k) => hasKeyword(norm, tokens, k))) {
+        const picked = interest.picks
+          .map((slug) => projectsData.find((p) => p.slug === slug))
+          .filter(Boolean);
+
+        return {
+          topicId: "recommend",
+          text: `For ${interest.label}, here are Asad's top recommended projects:`,
+          sections: [
+            {
+              title: "Recommended Builds",
+              list: picked.map((p) => `${p.topic}: ${p.summary}`),
+            },
+          ],
+          links: picked.map((p) => ({
+            label: `Open ${p.topic}`,
+            to: `/projects/${p.slug}`,
+          })),
+          followUps: pickFollowUps("recommend", askedSet),
+        };
+      }
+    }
+
     return {
-      text: "Here are Asad's top featured projects (ask me about any project name for full architecture, features & links):",
+      topicId: "recommend",
+      text: "Happy to suggest one! ✨ What area are you most interested in?",
+      links: [],
+      followUps: INTERESTS.map((it) => ({
+        label: it.label,
+        prompt: `Recommend a project for ${it.label}`,
+      })),
+    };
+  }
+
+  // 4. Hire Me / Contact / Resume
+  if (
+    ["hire", "hiring", "recruit", "recruiter", "available", "opportunity", "contact", "email", "mail", "reach", "connect", "message", "linkedin", "resume", "cv", "sampark"].some(
+      (k) => hasKeyword(norm, tokens, k)
+    )
+  ) {
+    return {
+      topicId: "hire",
+      text: "💼 Hire Mohd Asad Ansari — 2026 Computer Science Engineer (GLA University) with 1+ year of full-stack production experience in Next.js, React, TypeScript, Node.js, and Django, plus 1011+ LeetCode problems solved.",
       sections: [
         {
-          title: "Featured Builds",
+          title: "Why Asad Fits SDE & Full-Stack Roles",
           list: [
-            "Genetix — Multi-model AI website builder (genetix.studio)",
-            "PathCraft — Interactive Dijkstra/A*/BFS/DFS visualizer (pathcraft-anx.netlify.app)",
-            "EduAccess — AI semantic recall & revision platform",
-            "BlogBuddy — Full-stack blogging platform",
-            "IplCrux — Cricket analytics & match insights",
+            "Production backend & frontend experience at WhatBytes (300+ DAU, -35% payment failures, -60% Socket.io latency)",
+            "Built & deployed multi-LLM SaaS app Genetix (genetix.studio) and pure JS PathCraft (pathcraft-anx.netlify.app)",
+            "Strong DSA foundation: 1011+ LeetCode solved & 3x Hackathon Winner",
           ],
         },
       ],
       links: [
-        { label: "Browse All Projects", to: "/projects" },
+        { label: "💬 Send a message", to: "/contact" },
+        { label: "in LinkedIn", href: "https://www.linkedin.com/in/asad-as2/" },
+        { label: "GitHub", href: "https://github.com/asad-as1" },
+        {
+          label: "📄 Resume",
+          href: "https://drive.google.com/file/d/1WCq0TV85ZPWoQ82i5ngrCRksKDpeVvZA/view?usp=sharing",
+        },
+      ],
+      followUps: pickFollowUps("hire", askedSet),
+    };
+  }
+
+  // 5. General Projects List
+  if (
+    ["project", "projects", "built", "build", "made", "apps", "kya banaya"].some((k) =>
+      hasKeyword(norm, tokens, k)
+    )
+  ) {
+    return {
+      topicId: "projects",
+      text: "Here are Asad's featured projects (ask me about any specific project name for full details & links):",
+      sections: [
+        {
+          title: "Top Featured Projects",
+          list: [
+            "Genetix — Multi-model AI Website Builder (genetix.studio)",
+            "PathCraft — Dijkstra/A*/BFS/DFS Visualizer (pathcraft-anx.netlify.app)",
+            "EduAccess — AI Semantic Recall & Study Platform",
+            "BlogBuddy — Full-Stack Blogging Platform",
+            "IplCrux — Cricket Analytics & Insights",
+          ],
+        },
+      ],
+      links: [
+        { label: "Browse All 11 Projects", to: "/projects" },
         { label: "Genetix Details", to: "/projects/genetix" },
         { label: "PathCraft Details", to: "/projects/pathcraft" },
       ],
+      followUps: pickFollowUps("projects", askedSet),
     };
   }
 
-  if (q.includes("about asad") || q.includes("who is asad")) {
+  // 6. Specific Skill Question
+  const matchedSkills = SKILL_CONTEXT.filter((s) =>
+    s.keys.some((k) => hasKeyword(norm, tokens, k))
+  );
+  if (matchedSkills.length > 0) {
     return {
-      text: "Mohd Asad Ansari is a 2026 Computer Science Engineer (GLA University) and Full-Stack Software Developer with 1+ year of experience across Next.js, React, TypeScript, Node.js, and Django.",
-      links: [
-        { label: "View Experience", to: "/experience" },
-        { label: "Explore Projects", to: "/projects" },
-      ],
+      topicId: "skills",
+      text: `Yes! Asad works with ${matchedSkills.map((s) => s.name).join(", ")}:`,
+      sections: matchedSkills.slice(0, 3).map((s) => ({
+        title: s.name,
+        body: s.detail,
+      })),
+      links: [{ label: "See Projects in Action", to: "/projects" }],
+      followUps: pickFollowUps("skills", askedSet),
     };
   }
 
+  // 7. Experience / WhatBytes
   if (
-    q.includes("whatbytes") ||
-    q.includes("experience") ||
-    q.includes("intern") ||
-    q.includes("work") ||
-    q.includes("impact")
+    ["whatbytes", "experience", "intern", "work", "company", "impact", "job"].some((k) =>
+      hasKeyword(norm, tokens, k)
+    )
   ) {
     return {
+      topicId: "experience",
       text: "Full-Stack Developer @ WhatBytes (Sep 2025 – Dec 2026):",
       sections: [
         {
           title: "Key Engineering Impact",
           list: [
-            "Resolved critical DB querying, filtering & sorting bottlenecks for 300+ daily active users",
-            "Integrated Razorpay webhooks & signature verification, cutting payment failures by 35%",
-            "Built end-to-end JWT + SMS OTP authentication for 500+ registrations",
-            "Engineered real-time Socket.io support between POS & admin dashboard (-60% latency)",
+            "Resolved DB querying, filtering & sorting bottlenecks across 300+ daily active users",
+            "Integrated Razorpay webhooks & signature verification (-35% transaction failures)",
+            "Built end-to-end JWT + SMS OTP authentication for 500+ user registrations",
+            "Engineered real-time Socket.io workflows between POS & admin dashboard (-60% latency)",
           ],
         },
         {
-          title: "Stack Used",
+          title: "Tech Stack",
           body: "TypeScript · Django · SQLite · Next.js · React · Node.js · MongoDB · Express · Socket.io · Razorpay",
         },
       ],
       links: [{ label: "Full Experience Page", to: "/experience" }],
+      followUps: pickFollowUps("experience", askedSet),
     };
   }
 
+  // 8. Core Skills Overview
   if (
-    q.includes("stack") ||
-    q.includes("skill") ||
-    q.includes("tech") ||
-    q.includes("language")
+    ["skill", "skills", "stack", "tech", "technologies", "language", "languages"].some((k) =>
+      hasKeyword(norm, tokens, k)
+    )
   ) {
     return {
+      topicId: "skills",
       text: "Asad's Core Engineering Stack:",
       sections: [
-        {
-          title: "Frontend",
-          body: "Next.js, React.js, TypeScript, JavaScript, Tailwind CSS, Framer Motion",
-        },
-        {
-          title: "Backend & Databases",
-          body: "Node.js, Express.js, Django, Python, Java, MongoDB, SQLite, Socket.io, REST APIs, JWT",
-        },
-        {
-          title: "AI & Integrations",
-          body: "Gemini AI, Groq, OpenAI, Razorpay Webhooks, Firebase, Git/GitHub",
-        },
+        { title: "Frontend", body: "Next.js, React.js, TypeScript, JavaScript, Tailwind CSS, Framer Motion" },
+        { title: "Backend & DB", body: "Node.js, Express.js, Django, Python, Java, MongoDB, SQLite, Socket.io, JWT" },
+        { title: "AI & Integrations", body: "Gemini AI, Groq, OpenAI, Razorpay Webhooks, Firebase, Git/GitHub" },
       ],
       links: [{ label: "Explore Projects", to: "/projects" }],
+      followUps: pickFollowUps("skills", askedSet),
     };
   }
 
+  // 9. DSA / LeetCode / Achievements
   if (
-    q.includes("dsa") ||
-    q.includes("leetcode") ||
-    q.includes("gfg") ||
-    q.includes("codeforces") ||
-    q.includes("coding")
+    ["dsa", "leetcode", "gfg", "codeforces", "coding", "achievement", "achievements", "award", "hackathon", "prize"].some(
+      (k) => hasKeyword(norm, tokens, k)
+    )
   ) {
     return {
-      text: "DSA & Competitive Programming Stats:",
+      topicId: "dsa",
+      text: "DSA & Competitive Programming Highlights:",
       sections: [
         {
-          title: "Profiles & Milestones",
+          title: "Live Stats & Awards",
           list: [
             "1011+ LeetCode problems solved (409 Easy / 528 Medium / 74 Hard) — Ninja_ansari",
             "563+ GitHub commits across 40+ public repositories (asad-as1)",
@@ -263,37 +480,80 @@ const generateReply = (rawQuery) => {
       ],
       links: [
         { label: "Coding Platforms", to: "/platforms" },
+        { label: "Achievements", to: "/achievements" },
         { label: "LeetCode", href: "https://leetcode.com/u/Ninja_ansari/" },
       ],
+      followUps: pickFollowUps("dsa", askedSet),
     };
   }
 
+  // 10. Education
   if (
-    q.includes("education") ||
-    q.includes("college") ||
-    q.includes("gla") ||
-    q.includes("degree") ||
-    q.includes("graduat")
+    ["education", "college", "university", "gla", "degree", "graduat", "school", "12th", "10th"].some((k) =>
+      hasKeyword(norm, tokens, k)
+    )
   ) {
     return {
+      topicId: "education",
       text: "Education Background:",
       sections: [
         {
           title: "B.Tech in Computer Science (2022 – 2026)",
-          body: "GLA University, Mathura — First Division with Honours. Focus: DSA, OOPS, OS, DBMS, Computer Networks, Cloud Computing & Full-Stack Engineering.",
+          body: "GLA University, Mathura — First Division with Honours. Core focus: DSA, OOPS, OS, DBMS, Computer Networks, Cloud Computing & Software Engineering.",
         },
       ],
       links: [{ label: "Education Details", to: "/education" }],
+      followUps: pickFollowUps("education", askedSet),
     };
   }
 
+  // 11. About Asad / Site features
+  if (
+    ["about", "who", "asad", "site", "website", "feature", "theme", "3d"].some((k) =>
+      hasKeyword(norm, tokens, k)
+    )
+  ) {
+    return {
+      topicId: "about",
+      text: "Mohd Asad Ansari is a 2026 Computer Science Engineer (GLA University) and Full-Stack Software Developer with 1+ year of experience across Next.js, React, TypeScript, Node.js, and Django. This portfolio features a Spline 3D avatar, Visual Studio themes & canvas backdrops, Ctrl+K navigator, Dev Terminal, and this AI Assistant.",
+      links: [
+        { label: "Work Experience", to: "/experience" },
+        { label: "Browse Projects", to: "/projects" },
+      ],
+      followUps: pickFollowUps("about", askedSet),
+    };
+  }
+
+  // Graceful fallback
   return {
-    text: "I can give you full details on any project (type Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux, StayEase, etc.), WhatBytes experience, tech stack, DSA stats, or hiring/contact links!",
+    topicId: "fallback",
+    text: "Sorry, I couldn't find an exact match for that in Asad's profile. 🙂 You can ask about any project (Genetix, PathCraft, EduAccess, BlogBuddy, IplCrux), his WhatBytes experience, tech stack, DSA stats, or click Hire Me below!",
     links: [
       { label: "Browse All Projects", to: "/projects" },
-      { label: "Contact / Hire Me", to: "/contact" },
+      { label: "💼 Hire / Contact Asad", to: "/contact" },
     ],
+    followUps: pickFollowUps("fallback", askedSet),
   };
+};
+
+const getInitialMessages = () => {
+  try {
+    const raw = sessionStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [
+    {
+      sender: "bot",
+      text: `${dayGreeting()} 👋 I'm Asad's AI Assistant. Ask me about his skills, any project (Genetix, PathCraft, EduAccess...), WhatBytes experience, DSA stats, or how to hire him.`,
+      links: [],
+      followUps: [],
+    },
+  ];
 };
 
 const PortfolioCopilot = () => {
@@ -301,18 +561,27 @@ const PortfolioCopilot = () => {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [listening, setListening] = useState(false);
-  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState(getInitialMessages);
 
+  const askedRef = useRef(new Set());
   const navigate = useNavigate();
   const bottomRef = useRef(null);
   const recognizerRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-24)));
+    } catch {
+      // ignore storage errors
+    }
+  }, [messages]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping, isOpen]);
 
   const sendPrompt = (queryText) => {
-    const trimmed = queryText.trim();
+    const trimmed = String(queryText || "").trim();
     if (!trimmed || isTyping) return;
 
     setMessages((prev) => [...prev, { sender: "user", text: trimmed }]);
@@ -320,7 +589,8 @@ const PortfolioCopilot = () => {
     setIsTyping(true);
 
     setTimeout(() => {
-      const reply = generateReply(trimmed);
+      const reply = generateReply(trimmed, askedRef.current);
+      if (reply.topicId) askedRef.current.add(reply.topicId);
       setMessages((prev) => [
         ...prev,
         {
@@ -328,15 +598,42 @@ const PortfolioCopilot = () => {
           text: reply.text,
           sections: reply.sections || [],
           links: reply.links || [],
+          followUps: reply.followUps || [],
         },
       ]);
       setIsTyping(false);
-    }, 320);
+    }, 300);
   };
+
+  useEffect(() => {
+    window.openAsadAI = (question) => {
+      setIsOpen(true);
+      if (question) {
+        setTimeout(() => sendPrompt(question), 80);
+      }
+    };
+    return () => {
+      delete window.openAsadAI;
+    };
+  });
 
   const handleClearChat = () => {
     if (isTyping) return;
-    setMessages([INITIAL_MESSAGE]);
+    askedRef.current.clear();
+    const fresh = [
+      {
+        sender: "bot",
+        text: `${dayGreeting()} 👋 Chat cleared! Ask me about Asad's projects, skills, WhatBytes experience, or how to hire him.`,
+        links: [],
+        followUps: [],
+      },
+    ];
+    setMessages(fresh);
+    try {
+      sessionStorage.removeItem(STORE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   const toggleVoice = () => {
@@ -351,7 +648,7 @@ const PortfolioCopilot = () => {
     }
 
     const rec = new SpeechRec();
-    rec.lang = "en-US";
+    rec.lang = "en-IN";
     rec.interimResults = false;
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
@@ -479,6 +776,21 @@ const PortfolioCopilot = () => {
                     )}
                   </div>
                 )}
+
+                {msg.followUps && msg.followUps.length > 0 && (
+                  <div className="copilot-follow-row">
+                    {msg.followUps.map((fu, fIdx) => (
+                      <button
+                        key={fIdx}
+                        type="button"
+                        className="copilot-follow-chip"
+                        onClick={() => sendPrompt(fu.prompt)}
+                      >
+                        {fu.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
 
@@ -495,12 +807,12 @@ const PortfolioCopilot = () => {
           <div className="copilot-chips">
             {QUICK_CHIPS.map((chip) => (
               <button
-                key={chip}
+                key={chip.label}
                 type="button"
-                className="copilot-chip"
-                onClick={() => sendPrompt(chip)}
+                className={`copilot-chip ${chip.isHire ? "copilot-chip-hire" : ""}`}
+                onClick={() => sendPrompt(chip.prompt)}
               >
-                {chip}
+                {chip.label}
               </button>
             ))}
           </div>

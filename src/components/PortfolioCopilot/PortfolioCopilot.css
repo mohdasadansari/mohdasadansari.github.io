@@ -254,6 +254,36 @@
   margin-bottom: 3px;
 }
 
+.copilot-follow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.copilot-follow-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copilot-follow-chip:hover {
+  border-color: var(--neon-purple);
+  color: var(--text-primary);
+}
+
+.copilot-chip-hire {
+  background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink)) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
 .copilot-link-btn {
   display: inline-flex;
   align-items: center;
