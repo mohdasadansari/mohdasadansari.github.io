@@ -9,31 +9,79 @@
   gap: 12px;
 }
 
-.copilot-fab {
-  display: inline-flex;
+.copilot-launcher-row {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px 8px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 700;
+  gap: 10px;
+}
+
+.copilot-hint {
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 18px 18px 4px 18px;
+  border: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  box-shadow: 0 8px 26px rgba(168, 85, 247, 0.42);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  white-space: nowrap;
+  transition: transform 0.2s ease;
+}
+
+.copilot-hint:hover {
+  transform: translateY(-2px);
+}
+
+.copilot-fab {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  background: radial-gradient(
+      circle at 30% 24%,
+      rgba(255, 255, 255, 0.65),
+      rgba(255, 255, 255, 0) 46%
+    ),
+    radial-gradient(
+      circle at 70% 85%,
+      rgba(0, 0, 0, 0.28),
+      rgba(0, 0, 0, 0) 55%
+    ),
+    var(--neon-purple, #a855f7);
+  color: #111;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 3px 6px rgba(0, 0, 0, 0.35),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.22),
+    inset 0 3px 5px rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .copilot-fab:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(168, 85, 247, 0.58);
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6),
+    0 0 22px var(--neon-purple, #a855f7),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.22),
+    inset 0 3px 5px rgba(255, 255, 255, 0.45);
 }
 
 .copilot-fab .ai-robot-svg {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+  animation: copilotBob 3s ease-in-out infinite;
+}
+
+@keyframes copilotBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
 }
 
 .copilot-panel {
@@ -302,8 +350,18 @@
   }
 
   .copilot-fab {
-    padding: 8px 13px 8px 8px;
-    font-size: 0.82rem;
+    width: 54px;
+    height: 54px;
+  }
+
+  .copilot-fab .ai-robot-svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .copilot-hint {
+    font-size: 0.76rem;
+    padding: 6px 11px;
   }
 
   .copilot-panel {

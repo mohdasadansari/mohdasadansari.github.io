@@ -4,6 +4,8 @@ import { projectsData } from "../../data/projectsData";
 import "./PortfolioCopilot.css";
 
 const QUICK_CHIPS = [
+  "💼 Hire Me",
+  "About Asad",
   "Genetix Architecture",
   "WhatBytes Experience",
   "Core Tech Stack",
@@ -25,20 +27,28 @@ const RobotIcon = ({ idPrefix = "asad3d" }) => (
         <stop offset=".55" stopColor="#e3e6ee" />
         <stop offset="1" stopColor="#8f97a8" />
       </linearGradient>
-      <linearGradient id={`${idPrefix}-visor`} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#1e1b4b" />
-        <stop offset="1" stopColor="#090d16" />
+      <linearGradient id={`${idPrefix}-visor`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#2d3240" />
+        <stop offset="1" stopColor="#07090d" />
       </linearGradient>
+      <radialGradient id={`${idPrefix}-glow`} cx=".45" cy=".4" r=".65">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset=".35" stopColor="#8af7ff" />
+        <stop offset="1" stopColor="#00a8ff" />
+      </radialGradient>
     </defs>
-    <line x1="32" y1="6" x2="32" y2="14" stroke="#cbd5e1" strokeWidth="3" strokeLinecap="round" />
-    <circle cx="32" cy="6" r="3.5" fill="var(--neon-purple, #a855f7)" />
-    <rect x="12" y="14" width="40" height="36" rx="14" fill={`url(#${idPrefix}-metal)`} />
-    <rect x="18" y="23" width="28" height="16" rx="7" fill={`url(#${idPrefix}-visor)`} />
-    <circle cx="26" cy="31" r="3.2" fill="var(--neon-purple, #a855f7)" />
-    <circle cx="38" cy="31" r="3.2" fill="var(--neon-pink, #ec4899)" />
-    <path d="M26 43 Q32 46 38 43" stroke="#475569" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-    <rect x="7" y="26" width="5" height="12" rx="2.5" fill="#94a3b8" />
-    <rect x="52" y="26" width="5" height="12" rx="2.5" fill="#94a3b8" />
+    <ellipse cx="32" cy="57" rx="15" ry="2.6" fill="#000" opacity=".22" />
+    <rect x="30.4" y="8" width="3.2" height="9" rx="1.6" fill={`url(#${idPrefix}-metal)`} />
+    <circle cx="32" cy="7.5" r="4" fill={`url(#${idPrefix}-glow)`} />
+    <rect x="6" y="27" width="7" height="14" rx="3.5" fill={`url(#${idPrefix}-metal)`} />
+    <rect x="51" y="27" width="7" height="14" rx="3.5" fill={`url(#${idPrefix}-metal)`} />
+    <rect x="11" y="16" width="42" height="37" rx="13" fill={`url(#${idPrefix}-metal)`} />
+    <rect x="16" y="18.5" width="32" height="5" rx="2.5" fill="#fff" opacity=".75" />
+    <rect x="15.5" y="26" width="33" height="20" rx="10" fill={`url(#${idPrefix}-visor)`} />
+    <path d="M19.5 29.5q12.5-3.8 25 0" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+    <ellipse cx="25" cy="35.5" rx="4" ry="4.6" fill={`url(#${idPrefix}-glow)`} />
+    <ellipse cx="39" cy="35.5" rx="4" ry="4.6" fill={`url(#${idPrefix}-glow)`} />
+    <path d="M27.5 41.5q4.5 2.6 9 0" fill="none" stroke="#8af7ff" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
@@ -137,6 +147,13 @@ const generateReply = (rawQuery) => {
     };
   }
 
+  if (q.includes("about asad") || q.includes("who is asad")) {
+    return {
+      text: "Mohd Asad Ansari is a 2026 Computer Science Engineer (GLA University) and Full-Stack Software Developer with 1+ year of experience across Next.js, React, TypeScript, Node.js, and Django.",
+      links: [{ label: "View Experience", to: "/experience" }],
+    };
+  }
+
   if (
     q.includes("contact") ||
     q.includes("reach") ||
@@ -177,6 +194,7 @@ const generateReply = (rawQuery) => {
 
 const PortfolioCopilot = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showHint, setShowHint] = useState(true);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [listening, setListening] = useState(false);
@@ -391,16 +409,34 @@ const PortfolioCopilot = () => {
         </div>
       )}
 
-      <button
-        type="button"
-        className="copilot-fab"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Open Asad's AI Assistant"
-        title="Ask AI"
-      >
-        <RobotIcon idPrefix="asad-fab" />
-        <span className="copilot-fab-label">Ask AI</span>
-      </button>
+      <div className="copilot-launcher-row">
+        {!isOpen && showHint && (
+          <button
+            type="button"
+            className="copilot-hint"
+            onClick={() => {
+              setIsOpen(true);
+              setShowHint(false);
+            }}
+          >
+            Ask my AI assistant 👋
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="copilot-fab"
+          onClick={() => {
+            setIsOpen((prev) => !prev);
+            setShowHint(false);
+          }}
+          aria-label="Open chat with Asad's AI assistant"
+          aria-expanded={isOpen}
+          title="Ask my AI assistant"
+        >
+          <RobotIcon idPrefix="asad-fab" />
+        </button>
+      </div>
     </div>
   );
 };
